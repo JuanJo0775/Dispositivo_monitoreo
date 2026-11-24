@@ -74,6 +74,21 @@ concluyente). Cambiar la marca no puede cambiar lo que dice el mapa.
 | `SectionHeader` | `src/ui/components/ui/section-header.tsx` | Título de sección con una línea de apoyo |
 | `PrimaryButton` | `src/ui/components/primary-button.tsx` | Acción principal, secundaria, fantasma o destructiva |
 | `Field` | `src/ui/components/field.tsx` | Campo de formulario con etiqueta y error |
+| `InfoRow` | `src/ui/components/ui/info-row.tsx` | Etiqueta y valor de un dato suelto (versiones, lote) |
+| `EmptyState` | `src/ui/components/ui/empty-state.tsx` | No hay datos: decir qué falta y ofrecer la acción |
+| `Skeleton` / `SkeletonList` | `src/ui/components/ui/skeleton.tsx` | Carga con la forma de lo que va a llegar |
+| `StatCard` | `src/ui/components/ui/stat-card.tsx` | Número grande con etiqueta y contexto |
+| `FormSection` | `src/ui/components/ui/form-section.tsx` | Grupo de campos con su título |
+| `Notice` | `src/ui/components/ui/notice.tsx` | Aviso en línea (info, éxito, advertencia, error) |
+| `ListItem` | `src/ui/components/ui/list-item.tsx` | Fila de lista con título, contexto, dato y acción |
+| `SearchField` | `src/ui/components/ui/search-field.tsx` | Búsqueda que filtra mientras se escribe |
+| `FilterChips` | `src/ui/components/ui/filter-chips.tsx` | Filtro de una sola elección, con «Todos» |
+| `ConfirmModal` | `src/ui/components/ui/confirm-modal.tsx` | Confirmar lo que no se puede deshacer |
+
+El kit se inspira en los componentes de `cofinet_appmovil_copia`, pero se reescribió con los tokens
+de esta app, `Pressable` con estado de presión, roles y etiquetas de accesibilidad, y textos en
+español rioplatense neutro. No se copiaron sus fallas: el modal no se cierra al tocar dentro, el
+esqueleto no es estático y la búsqueda es controlada.
 
 ## Reglas
 

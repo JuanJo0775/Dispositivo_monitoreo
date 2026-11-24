@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 2026-11-17.
+Actualizado: 2026-11-21.
 
 ## Dónde va
 
@@ -22,8 +22,13 @@ diagnostica, documenta y exporta. La meta es terminar el producto durante 2027.
 ## Qué quedó en el corte 3
 
 - Mapa offline con MapLibre y PMTiles, sin red ni claves (ADR 0003).
-- Paquete base incluido (`assets/maps/base.pmtiles`, Colombia z0–6) y paquetes detallados que la
-  persona importa desde el teléfono.
+- Paquete base incluido (`assets/maps/base.pmtiles`, Colombia z0-6), paquete regional incluido
+  (`assets/maps/region.pmtiles`, Eje Cafetero z0-14) y paquetes detallados que la persona importa
+  desde el teléfono. Se dibujan en ese orden: base, regional, detalle.
+- Cámara con respaldo: sin mediciones abre en Colombia (centro `-74.2, 4.6`, zoom 4.8) y no en el
+  centro del mundo; con mediciones encuadra el área medida.
+- Paleta propia del mapa sobre el tema claro de Protomaps (crema, verdes, agua verdosa, vías
+  blancas), para que el mapa se lea como parte de la app.
 - Malla automática de celdas de ~0,4 ha sobre el área medida, con tope de 400 celdas y aviso cuando
   se ajusta.
 - Dictamen por celda: `sin_dato`, `un_punto`, `resumen` o `no_concluyente`; nunca se promedian
@@ -33,25 +38,31 @@ diagnostica, documenta y exporta. La meta es terminar el producto durante 2027.
 - Respaldo sin teselas: si el paquete no abre o el módulo nativo falla, se dibuja el croquis con
   celdas y puntos y se avisa.
 - Importación de paquetes validada por firma `PMTiles`, tamaño y espacio libre.
-- Historial con lote por medición y asignación cuando llegó sin lote.
+- Historial con búsqueda por fecha o lote, filtros (válidas, por revisar, ensayo, sin lote), esqueleto
+  de carga y vacío con acción.
+- Demostración con el bastón de prueba: finca, lote y doce capturas de ensayo cerca de Chinchiná,
+  marcadas como simuladas y con diagnóstico completo (ver «Demostración»).
 - Borrado de todos los datos personales desde Ajustes, en una transacción.
 - Sistema de diseño: paleta cálida, tema en `src/ui/theme.ts` y componentes reutilizables
-  (`Card`, `ActionCard`, `Badge`, `SectionHeader`). Ver `docs/design/sistema-de-diseno.md`.
+  (`Card`, `ActionCard`, `Badge`, `SectionHeader`, `InfoRow`, `EmptyState`, `Skeleton`, `StatCard`,
+  `FormSection`, `Notice`, `ListItem`, `SearchField`, `FilterChips`, `ConfirmModal`). Ver
+  `docs/design/sistema-de-diseno.md`.
 
 ## Verificación
 
-- `npm run check`: formato, lint, tipos y pruebas en verde (ver la última corrida en el commit).
+- `npm run check`: formato, lint, tipos y pruebas en verde (68 suites, 545 pruebas).
 - `npx expo export --platform android`: bundle de Android sin errores.
 - `tests/integration/map-flow.test.ts`: flujo completo sobre SQLite real.
+- `tests/application/demo/seed-demo.test.ts`: la demostración se siembra, ubica los puntos en
+  Chinchiná, deja las capturas como simuladas y se puede repetir sin duplicar.
 - `node .harness/bin/harness.mjs verify`: comprobaciones del arnés en verde.
 
 ## Lo que todavía no está verificado
 
-- **APK en un teléfono real**: el primer APK `preview` (`da367f3f`, `e261b56`) mostró que
-  `pmtiles://asset://` no dibuja: el archivo viajaba comprimido dentro del APK. El de ahora
-  (`50474068`, `2596039`) ya trae el mapa extraído a un archivo real con `expo-asset`, la marca
-  Agrovia, el BLE real y `expo-updates`; falta instalarlo y confirmar mapa, conexión y recepción de
-  una actualización.
+- **APK en un teléfono real**: el APK `preview` `50474068` (`2596039`) ya se instaló y se confirmó la
+  marca, la apertura de la app y la conexión. El paquete regional, la paleta nueva del mapa, el
+  historial con búsqueda y la demostración llegaron después: falta confirmarlos en el teléfono con
+  la próxima actualización (o con un APK nuevo si el paquete incluido no llega por OTA).
 - **Bastón físico**: el BLE real ya está cableado (`BlePlxTransport` + `BleStickGateway`, permisos de
   Android y pantalla de escaneo), pero falta probarlo con el bastón del semillero. El firmware todavía
   tiene que implementar los UUID del contrato y el intercambio de sal del emparejamiento; hasta
@@ -66,11 +77,30 @@ diagnostica, documenta y exporta. La meta es terminar el producto durante 2027.
 
 ## Pendientes inmediatos
 
-1. Compilar el APK `preview` con mapa, marca, BLE y actualizaciones, instalarlo y confirmar mapa +
-   conexión.
+1. Publicar el mapa con el paquete regional, la paleta nueva y la demostración, y confirmarlo en el
+   teléfono. Va por EAS Update en el canal `preview`; si una instalación no recibe el paquete
+   incluido, compilar un APK.
 2. Revisar los umbrales con criterio agronómico antes de llamar «v1.0» al producto.
 3. Completar el correo de contacto del aviso de privacidad antes de publicar.
-4. Terminar el sistema de diseño: componentes reutilizables aplicados a todas las pantallas.
+4. Seguir portando el kit de interfaz a las pantallas que faltan (mapa, paquetes, formularios de
+   finca, lote y sesión): `ListItem`, `StatCard`, `Notice`, `FormSection` y un selector de lote tipo
+   hoja inferior.
+
+## Demostración
+
+Para mostrar la app sin el bastón real:
+
+1. En **Conectar**, tocar «Usar bastón de prueba».
+2. Tocar «Preparar demostración». La app crea la finca, el lote y doce mediciones de ensayo cerca de
+   Chinchiná, con su sesión y su diagnóstico.
+3. Tocar «Ver el lote en el mapa» para abrir el área sembrada.
+
+Todo lo que crea la demostración está marcado como **simulado**: el historial lo muestra con la
+insignia «ensayo», las celdas de la malla no entran al dictamen y el diagnóstico incluye el aviso de
+que no es un dato de campo. Es a propósito: la app no debe parecer que midió algo que no midió.
+
+La demostración es idempotente: prepararla dos veces no duplica nada. Se borra como cualquier otro
+dato, desde **Ajustes → Borrar todos mis datos**.
 
 ## Conectar el bastón
 
@@ -87,7 +117,8 @@ diagnostica, documenta y exporta. La meta es terminar el producto durante 2027.
    no dependen de eso**.
 
 El bastón de prueba está al final de la pantalla, detrás de un toque explícito. Sus capturas quedan
-marcadas como simuladas y no sirven como dato de campo.
+marcadas como simuladas y no sirven como dato de campo. Desde ahí mismo se prepara la demostración
+(ver «Demostración»).
 
 ## Compilar (EAS)
 

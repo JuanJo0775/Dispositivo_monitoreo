@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { seedDemo } from '@/application/demo/seed-demo';
 import { ensureBlePermissions } from '@/infrastructure/ble/ensure-ble-permissions';
 import type { StickCandidate, StickGatewayState } from '@/ports/stick-gateway';
 import { PrimaryButton } from '@/ui/components/primary-button';
@@ -43,7 +44,7 @@ function nombreDe(candidate: StickCandidate): string {
  */
 export default function ConnectScreen() {
   const router = useRouter();
-  const { gateway } = useApp();
+  const { gateway, uow, stores, thresholds } = useApp();
   const { mode, setMode } = useStickSettings();
   const status = useStickStatus(gateway);
   const [pin, setPin] = useState('000000');
@@ -51,6 +52,7 @@ export default function ConnectScreen() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<readonly StickCandidate[] | null>(null);
+  const [demoReady, setDemoReady] = useState(false);
 
   const estado = status.state ?? (status.connected ? 'ready' : 'idle');
   const esSimulado = mode === 'simulated';
@@ -128,6 +130,7 @@ export default function ConnectScreen() {
     setError(null);
     setMessage(null);
     setCandidates(null);
+    setDemoReady(false);
 
     try {
       await gateway.disconnect();
@@ -137,6 +140,46 @@ export default function ConnectScreen() {
 
     setMode(next);
     setBusy(false);
+  }
+
+  /**
+   * Siembra la demostración y deja la app con algo que mostrar.
+   *
+   * No usa el bastón: crea finca, lote y capturas de ensayo con los mismos
+   * casos de uso de la captura real. Todo queda marcado como simulado, así que
+   * no se confunde con datos de campo y se borra desde Ajustes.
+   */
+  async function handleSeedDemo(): Promise<void> {
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    setDemoReady(false);
+
+    try {
+      const resultado = await seedDemo({
+        uow,
+        farms: stores.farms,
+        sessions: stores.sessions,
+        settings: stores.settings,
+        measurements: stores.measurements,
+        diagnoses: stores.diagnoses,
+        thresholds,
+        clock: () => new Date().toISOString(),
+      });
+
+      setDemoReady(true);
+      setMessage(
+        resultado.status === 'already_seeded'
+          ? `La demostración ya estaba lista: ${resultado.measurements} mediciones de ensayo.`
+          : `Demostración lista: ${resultado.measurements} mediciones de ensayo, con su diagnóstico.`,
+      );
+    } catch (seedError) {
+      setError(
+        seedError instanceof Error ? seedError.message : 'No se pudo preparar la demostración',
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -282,6 +325,31 @@ export default function ConnectScreen() {
             ? 'El bastón de prueba responde siempre y no necesita Bluetooth. Todo lo que captures queda marcado como simulado.'
             : 'Si todavía no tienes el bastón a mano, puedes recorrer la app con el bastón de prueba; sus capturas no son de campo.'}
         </Text>
+
+        {esSimulado ? (
+          <View style={styles.demo}>
+            <PrimaryButton
+              label="Preparar demostración"
+              variant="secondary"
+              disabled={busy}
+              onPress={() => {
+                void handleSeedDemo();
+              }}
+            />
+            <Text style={styles.note}>
+              Crea la finca, el lote y doce mediciones de ensayo cerca de Chinchiná para recorrer la
+              app sin el bastón. Todo queda marcado como simulado y se borra desde Ajustes.
+            </Text>
+            {demoReady ? (
+              <PrimaryButton
+                label="Ver el lote en el mapa"
+                onPress={() => {
+                  router.push('/map');
+                }}
+              />
+            ) : null}
+          </View>
+        ) : null}
       </View>
     </ScrollView>
   );
@@ -377,5 +445,11 @@ const styles = StyleSheet.create({
   },
   note: {
     ...typography.caption,
+  },
+  demo: {
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
 });

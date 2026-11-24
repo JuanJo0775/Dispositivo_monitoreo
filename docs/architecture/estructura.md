@@ -48,7 +48,7 @@ scripts/map/                      Herramientas de construcción, no código de l
   extract-pmtiles.mjs             Genera un .pmtiles desde un build de Protomaps.
 
 assets/thresholds/                Sets de umbrales versionados (datos, no código).
-assets/maps/                      Paquetes .pmtiles; base.pmtiles va en el APK. (corte 3)
+assets/maps/                      Paquetes .pmtiles; base.pmtiles y region.pmtiles van en la app. (corte 3)
 
 src/
   shared/                         Sin dependencias externas.
@@ -116,13 +116,16 @@ src/
       ensure-plot-diagnoses.ts    Completa diagnósticos antes de dibujar.
       manage-map-packages.ts      Importar, activar y borrar paquetes.
       prepare-base-map.ts         Deja el mapa incluido como archivo y arma su URI.
+      prepare-region-map.ts       Igual con el paquete regional; si falta, `null`.
+    demo/
+      seed-demo.ts                Siembra finca, lote y capturas de ensayo. (demostración)
 
   ports/                          Interfaces de salida.
     stick-gateway.ts
     ble-transport.ts              Puerto de transporte BLE. (corte 2)
     clock.ts
     random-bytes.ts               Bytes aleatorios para el cifrado. (corte 2)
-    base-map.ts                   Paquete de mapa incluido que viaja con la app. (corte 3)
+    base-map.ts                   Paquetes de mapa incluidos (base y regional). (corte 3)
     map-package-files.ts          Disco de los paquetes de mapa. (corte 3)
     stores/
       capture-store.ts
@@ -155,14 +158,15 @@ src/
     files/
       csv-share.ts
     maps/                         (corte 3)
-      expo-base-map.ts            Extrae el paquete incluido con expo-asset.
-      map-style.ts                Estilo MapLibre con las dos fuentes vectoriales.
+      expo-base-map.ts            Extrae los paquetes incluidos con expo-asset.
+      map-style.ts                Estilo MapLibre con las tres fuentes vectoriales.
       expo-map-package-files.ts   Copia, espacio libre y borrado de paquetes.
 
   ui/                             Componentes, hooks, proveedores y tiendas.
     labels.ts                     Etiquetas de clases, variables y roles.
     theme.ts                      Paleta, tipografía, espacios y radios.
-    components/ui/                Tarjeta, distintivo, encabezado de sección y tarjeta de acción.
+    components/ui/                Kit de interfaz: tarjeta, distintivo, encabezado, botones,
+                                  avisos, listas, formularios y confirmaciones.
     components/
       history-list.tsx            Lista de mediciones; muestra el lote.
       primary-button.tsx
@@ -201,6 +205,7 @@ tests/                            Espejo exacto de src/ y app/.
   application/diagnosis/
   application/settings/
   application/map/
+  application/demo/
   infrastructure/ble/
   infrastructure/db/
   infrastructure/maps/

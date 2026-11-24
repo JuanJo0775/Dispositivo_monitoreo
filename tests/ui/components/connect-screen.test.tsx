@@ -1,5 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
+import { DEMO_PLOT_ID } from '@/application/demo/seed-demo';
 import { parseThresholdSet } from '@/domain/diagnosis/threshold-set';
 import type { StickCandidate, StickGateway, StickStatus } from '@/ports/stick-gateway';
 import type { AppServices } from '@/ui/providers/app-context';
@@ -9,6 +10,13 @@ import { StickSettingsContext } from '@/ui/providers/stick-settings';
 import ConnectScreen from '../../../app/connect';
 import rawSet from '../../../assets/thresholds/2026.11-v1.json';
 import { fakeBaseMap } from '../../helpers/base-map';
+import {
+  makeInMemoryDiagnosisStore,
+  makeInMemorySettingsStore,
+} from '../../helpers/in-memory-diagnosis-stores';
+import { makeInMemoryFarmStore } from '../../helpers/in-memory-farm-store';
+import { makeInMemorySessionStore } from '../../helpers/in-memory-session-store';
+import { makeInMemoryStores } from '../../helpers/in-memory-stores';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -74,10 +82,14 @@ function makeServices(gateway: StickGateway): AppServices {
   };
 }
 
-async function renderScreen(gateway: StickGateway, setMode = jest.fn()) {
+async function renderScreen(
+  gateway: StickGateway,
+  setMode = jest.fn(),
+  services = makeServices(gateway),
+) {
   const pantalla = await render(
     <StickSettingsContext.Provider value={{ mode: 'simulated', setMode }}>
-      <AppContext.Provider value={{ services: makeServices(gateway), error: null }}>
+      <AppContext.Provider value={{ services, error: null }}>
         <ConnectScreen />
       </AppContext.Provider>
     </StickSettingsContext.Provider>,
@@ -145,5 +157,41 @@ describe('pantalla de conexión', () => {
     await fireEvent.press(pantalla.getByRole('button', { name: 'Volver al bastón real' }));
 
     await waitFor(() => expect(setMode).toHaveBeenCalledWith('real'));
+  });
+
+  it('prepara la demostración desde el bastón de prueba', async () => {
+    const gateway = makeGateway([BASTON]);
+    const stores = makeInMemoryStores();
+    const farms = makeInMemoryFarmStore();
+    const sessions = makeInMemorySessionStore();
+    const diagnoses = makeInMemoryDiagnosisStore();
+    const settings = makeInMemorySettingsStore();
+
+    const services: AppServices = {
+      ...makeServices(gateway),
+      uow: stores.uow,
+      stores: {
+        farms: farms.farms,
+        sessions: sessions.sessions,
+        diagnoses: diagnoses.diagnoses,
+        settings: settings.settings,
+        captures: stores.captures,
+        measurements: stores.measurements,
+      } as unknown as AppServices['stores'],
+    };
+
+    const { pantalla } = await renderScreen(gateway, jest.fn(), services);
+
+    await fireEvent.press(pantalla.getByRole('button', { name: 'Preparar demostración' }));
+
+    await waitFor(() => expect(pantalla.getByText(/Demostración lista/)).toBeTruthy());
+
+    expect(farms.farmRows).toHaveLength(1);
+    expect(sessions.sessionRows).toHaveLength(1);
+
+    const mediciones = await stores.measurements.list({ plotId: DEMO_PLOT_ID });
+
+    expect(mediciones).toHaveLength(12);
+    expect(mediciones.every((medicion) => !medicion.valid)).toBe(true);
   });
 });

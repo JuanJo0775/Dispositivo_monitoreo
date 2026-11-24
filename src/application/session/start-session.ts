@@ -117,9 +117,12 @@ export async function startSession(
  * Reserva el siguiente `config_id` y deja el contador apuntando al siguiente.
  *
  * El contador se avanza antes de guardar la sesión: así, si el guardado o la
- * escritura al bastón fallan, el identificador no se vuelve a usar.
+ * escritura al bastón fallan, el identificador no se vuelve a usar. Lo usan la
+ * sesión real y la demostración, para que sus `config_id` no choquen: la
+ * columna es única y un choque haría que una captura real se leyera con la
+ * configuración equivocada.
  */
-async function reserveConfigId(settings: SettingsStore): Promise<number> {
+export async function reserveConfigId(settings: SettingsStore): Promise<number> {
   const stored = await settings.get(NEXT_CONFIG_ID_KEY);
   const parsed = stored === null ? Number.NaN : Number.parseInt(stored, 10);
   const configId = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
