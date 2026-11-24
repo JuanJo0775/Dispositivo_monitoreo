@@ -7,6 +7,8 @@ import { setTrialMode } from '@/application/settings/set-trial-mode';
 import { deleteUserData } from '@/application/privacy/delete-user-data';
 import { FACTORY_CALIBRATION_VERSION, ENGINE_VERSION } from '@/shared/versions';
 import { PrimaryButton } from '@/ui/components/primary-button';
+import { ConfirmModal } from '@/ui/components/ui/confirm-modal';
+import { InfoRow } from '@/ui/components/ui/info-row';
 import { useApp } from '@/ui/providers/app-context';
 
 /**
@@ -118,14 +120,9 @@ export default function SettingsScreen() {
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Versiones activas</Text>
 
-        <Text style={styles.label}>Versión de umbrales</Text>
-        <Text style={styles.value}>{thresholds.version}</Text>
-
-        <Text style={styles.label}>Versión de calibración</Text>
-        <Text style={styles.value}>{FACTORY_CALIBRATION_VERSION}</Text>
-
-        <Text style={styles.label}>Versión del motor de diagnóstico</Text>
-        <Text style={styles.value}>{ENGINE_VERSION}</Text>
+        <InfoRow label="Umbrales" value={thresholds.version} emphasis />
+        <InfoRow label="Calibración" value={FACTORY_CALIBRATION_VERSION} emphasis />
+        <InfoRow label="Motor de diagnóstico" value={ENGINE_VERSION} emphasis />
       </View>
 
       <View style={styles.card}>
@@ -161,50 +158,32 @@ export default function SettingsScreen() {
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Sus datos</Text>
 
-        {confirmingDelete ? (
-          <View style={styles.confirmBox}>
-            <Text style={styles.confirmTitle}>¿Borrar todos sus datos?</Text>
-            <Text style={styles.hint}>
-              Se borran las fincas, los lotes, las capturas, las mediciones, los diagnósticos, las
-              sesiones y los paquetes de mapa importados. No se puede deshacer. Se conservan los
-              umbrales científicos y el mapa incluido en la app.
-            </Text>
-
-            <PrimaryButton
-              label={deleting ? 'Borrando…' : 'Sí, borrar todo'}
-              variant="danger"
-              disabled={deleting}
-              onPress={() => {
-                void handleDeleteAll();
-              }}
-            />
-            <PrimaryButton
-              label="Cancelar"
-              variant="secondary"
-              disabled={deleting}
-              onPress={() => {
-                setConfirmingDelete(false);
-              }}
-            />
-          </View>
-        ) : (
-          <>
-            <Text style={styles.hint}>
-              Fincas, lotes, mediciones y diagnósticos viven solo en este teléfono. Puede borrarlos
-              aquí cuando quiera.
-            </Text>
-            <PrimaryButton
-              label="Borrar todos mis datos"
-              variant="secondary"
-              onPress={() => {
-                setMessage(null);
-                setError(null);
-                setConfirmingDelete(true);
-              }}
-            />
-          </>
-        )}
+        <Text style={styles.hint}>
+          Fincas, lotes, mediciones y diagnósticos viven solo en este teléfono. Puede borrarlos aquí
+          cuando quiera.
+        </Text>
+        <PrimaryButton
+          label="Borrar todos mis datos"
+          variant="secondary"
+          onPress={() => {
+            setMessage(null);
+            setError(null);
+            setConfirmingDelete(true);
+          }}
+        />
       </View>
+
+      <ConfirmModal
+        visible={confirmingDelete}
+        title="¿Borrar todos sus datos?"
+        message="Se borran las fincas, los lotes, las capturas, las mediciones, los diagnósticos, las sesiones y los paquetes de mapa importados. No se puede deshacer. Se conservan los umbrales científicos y el mapa incluido en la app."
+        confirmLabel="Sí, borrar todo"
+        loading={deleting}
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={() => {
+          void handleDeleteAll();
+        }}
+      />
 
       {message !== null ? <Text style={styles.message}>{message}</Text> : null}
       {error !== null ? <Text style={styles.error}>{error}</Text> : null}
@@ -249,11 +228,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#4E5D59',
   },
-  value: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#015439',
-  },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -270,19 +244,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: '#4E5D59',
-  },
-  confirmBox: {
-    gap: 10,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#D9B7A4',
-    backgroundColor: '#FDF3EA',
-  },
-  confirmTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#8D321D',
   },
   message: {
     fontSize: 15,

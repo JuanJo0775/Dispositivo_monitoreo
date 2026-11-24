@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 
@@ -12,6 +12,10 @@ import { shareCsv } from '@/infrastructure/files/csv-share';
 import { formatDateTimeLocal } from '@/shared/format';
 import { ACTIVE_THRESHOLDS_VERSION, FACTORY_CALIBRATION_VERSION } from '@/shared/versions';
 import { HistoryList } from '@/ui/components/history-list';
+import { EmptyState } from '@/ui/components/ui/empty-state';
+import { FilterChips } from '@/ui/components/ui/filter-chips';
+import { SearchField } from '@/ui/components/ui/search-field';
+import { SkeletonList } from '@/ui/components/ui/skeleton';
 import { PlotPicker } from '@/ui/components/plot-picker';
 import { PrimaryButton } from '@/ui/components/primary-button';
 import { useApp } from '@/ui/providers/app-context';
@@ -27,6 +31,9 @@ export default function HistoryScreen() {
   const [farmNames, setFarmNames] = useState<Readonly<Record<string, string>>>({});
   const [assigningId, setAssigningId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
@@ -52,6 +59,10 @@ export default function HistoryScreen() {
             setError(
               loadError instanceof Error ? loadError.message : 'No se pudo leer el historial',
             );
+          }
+        } finally {
+          if (!cancelled) {
+            setLoading(false);
           }
         }
       }
@@ -106,6 +117,45 @@ export default function HistoryScreen() {
 
   const asignando = measurements.find((measurement) => measurement.id === assigningId) ?? null;
 
+  /** Nombre de cada lote; se calcula una vez por carga. */
+  const nombresLotes = useMemo(() => nombresDeLotes(plots), [plots]);
+
+  /** B�squeda por fecha o lote, con el filtro de estado encima. */
+  const visibles = useMemo(() => {
+    const texto = query.trim().toLowerCase();
+
+    return measurements.filter((measurement) => {
+      const esEnsayo = measurement.invalidReasons.includes(TRIAL_REASON);
+
+      if (filter === 'validas' && !measurement.valid) {
+        return false;
+      }
+
+      if (filter === 'revisar' && measurement.valid) {
+        return false;
+      }
+
+      if (filter === 'ensayo' && !esEnsayo) {
+        return false;
+      }
+
+      if (filter === 'sin-lote' && measurement.plotId !== null) {
+        return false;
+      }
+
+      if (texto === '') {
+        return true;
+      }
+
+      const lote = measurement.plotId === null ? '' : (nombresLotes[measurement.plotId] ?? '');
+      const fecha = formatDateTimeLocal(measurement.capturedAtUtc).toLowerCase();
+
+      return fecha.includes(texto) || lote.toLowerCase().includes(texto);
+    });
+  }, [measurements, filter, query, nombresLotes]);
+
+  const filtrando = query.trim() !== '' || filter !== null;
+
   return (
     <View style={styles.container}>
       <Text style={styles.count}>
@@ -159,18 +209,70 @@ export default function HistoryScreen() {
       {message !== null ? <Text style={styles.message}>{message}</Text> : null}
       {error !== null ? <Text style={styles.error}>{error}</Text> : null}
 
-      <HistoryList
-        measurements={measurements}
-        onSelect={(measurement) => {
-          router.push({ pathname: '/diagnosis', params: { measurementId: measurement.id } });
-        }}
-        trialMeasurementIds={trialMeasurementIds}
-        plotNames={nombresDeLotes(plots)}
-        onAssignPlot={(measurement) => {
-          setMessage(null);
-          setAssigningId(measurement.id);
-        }}
-      />
+      {measurements.length === 0 && !loading ? null : (
+        <View style={styles.filters}>
+          <SearchField
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Buscar por fecha o lote"
+            accessibilityLabel="Buscar mediciones"
+          />
+          <FilterChips
+            value={filter}
+            onChange={setFilter}
+            accessibilityLabel="Filtrar mediciones"
+            options={[
+              { label: 'V�lidas', value: 'validas' },
+              { label: 'Por revisar', value: 'revisar' },
+              { label: 'Ensayo', value: 'ensayo' },
+              { label: 'Sin lote', value: 'sin-lote' },
+            ]}
+          />
+          {filtrando ? (
+            <Text style={styles.count}>
+              {visibles.length === 1
+                ? '1 medici�n coincide'
+                : `${visibles.length} mediciones coinciden`}
+            </Text>
+          ) : null}
+        </View>
+      )}
+
+      {loading ? (
+        <View style={styles.loading}>
+          <SkeletonList rows={3} />
+        </View>
+      ) : measurements.length === 0 ? (
+        <EmptyState
+          title="Todav�a no hay mediciones"
+          message="Cuando captures con el bast�n, cada medici�n queda ac� con su fecha y los valores medidos."
+          actionLabel="Ir a medir"
+          onAction={() => router.push('/measure')}
+        />
+      ) : visibles.length === 0 ? (
+        <EmptyState
+          title="Ninguna medici�n coincide"
+          message="Prueba con otra fecha, otro lote o quita el filtro."
+          actionLabel="Quitar filtros"
+          onAction={() => {
+            setQuery('');
+            setFilter(null);
+          }}
+        />
+      ) : (
+        <HistoryList
+          measurements={visibles}
+          onSelect={(measurement) => {
+            router.push({ pathname: '/diagnosis', params: { measurementId: measurement.id } });
+          }}
+          trialMeasurementIds={trialMeasurementIds}
+          plotNames={nombresLotes}
+          onAssignPlot={(measurement) => {
+            setMessage(null);
+            setAssigningId(measurement.id);
+          }}
+        />
+      )}
     </View>
   );
 }
@@ -219,6 +321,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     gap: 12,
+  },
+  filters: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 10,
+  },
+  loading: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
   message: {
     paddingHorizontal: 16,
