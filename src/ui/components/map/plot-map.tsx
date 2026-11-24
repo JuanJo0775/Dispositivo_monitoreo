@@ -7,12 +7,14 @@ import type { PressEventWithFeatures } from '@maplibre/maplibre-react-native';
 import { buildMapStyle } from '@/infrastructure/maps/map-style';
 
 import { CELL_FILL_OPACITY } from './map-colors';
-import { cellFeatures, pointFeatures, spaceBounds, spaceCenter } from './map-geometry';
+import { cellFeatures, pointFeatures, spaceBounds, type LonLat } from './map-geometry';
 
 export interface PlotMapProps {
   space: PlotSpace;
   /** URI `pmtiles://` del paquete base incluido, o `null` si no está. */
   baseUri: string | null;
+  /** URI `pmtiles://` del paquete regional incluido, o `null` si no hay. */
+  regionUri?: string | null;
   /** URI `pmtiles://` del paquete detallado activo, o `null` si no hay. */
   detailUri: string | null;
   onSelectCell: (cellId: string) => void;
@@ -24,6 +26,18 @@ export interface PlotMapProps {
    */
   onTilesFailed?: () => void;
 }
+
+/**
+ * Centro de Colombia, para cuando no hay nada medido todavía.
+ *
+ * Sin esto el mapa abre en el golfo de Guinea —el centro del mundo— y la
+ * persona ve agua donde esperaba su región. La app es de uso colombiano: si no
+ * hay datos, este es el punto de partida razonable.
+ */
+const COLOMBIA_CENTER: LonLat = [-74.2, 4.6];
+
+/** Zoom con el que se ve Colombia entera. */
+const COLOMBIA_ZOOM = 4.8;
 
 /**
  * Mapa del lote sobre teselas locales.
@@ -38,6 +52,7 @@ export interface PlotMapProps {
 export function PlotMap({
   space,
   baseUri,
+  regionUri = null,
   detailUri,
   onSelectCell,
   onSelectPoint,
@@ -46,13 +61,13 @@ export function PlotMap({
   const bounds = spaceBounds(space);
   const initialViewState =
     bounds === null
-      ? { center: spaceCenter(space), zoom: 1 }
+      ? { center: COLOMBIA_CENTER, zoom: COLOMBIA_ZOOM }
       : { bounds, padding: { top: 24, right: 24, bottom: 24, left: 24 } };
 
   return (
     <Map
       style={styles.map}
-      mapStyle={buildMapStyle({ base: baseUri, detalle: detailUri })}
+      mapStyle={buildMapStyle({ base: baseUri, region: regionUri, detalle: detailUri })}
       testID="mapa-lote"
       onDidFailLoadingMap={() => onTilesFailed?.()}
     >

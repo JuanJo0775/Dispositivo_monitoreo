@@ -62,22 +62,26 @@ nunca queda en blanco (diseño §11.4).
 
 ## Estilo del mapa y apertura del paquete base (tarea 11)
 
-`src/infrastructure/maps/map-style.ts` arma el estilo con dos fuentes vectoriales:
+`src/infrastructure/maps/map-style.ts` arma el estilo con tres fuentes vectoriales:
 
 | Fuente | Identificador | Qué es |
 | --- | --- | --- |
-| Base | `base` | Paquete incluido en el APK (`BASE_ARCHIVE_NAME = 'base.pmtiles'`), país a zoom bajo |
-| Detallada | `detalle` | Paquete importado por la persona; se dibuja **encima** de la base |
+| Base | `base` | Paquete incluido en la app (`BASE_ARCHIVE_NAME = 'base.pmtiles'`), país a zoom bajo |
+| Regional | `region` | Paquete incluido de la zona piloto (`region.pmtiles`), caminos y construcciones |
+| Detallada | `detalle` | Paquete importado por la persona; se dibuja **encima** de las dos |
 
-- Las capas salen de `layers(<fuente>, namedFlavor('light'))` **sin** opciones de idioma: eso deja
+- Las capas salen de `layers(<fuente>, BRAND_FLAVOR)` **sin** opciones de idioma: eso deja
   solo capas `fill`, `line` y `background`, sin `symbol`. No hay `glyphs` ni `sprite`, y una prueba
   serializa el estilo y verifica que no aparezca `http://` ni `https://`.
+- `BRAND_FLAVOR` parte del tema claro de Protomaps y cambia solo los colores que dan carácter:
+  crema de papel, verdes de pasto y monte, agua verdosa y vías blancas. Las celdas del lote se
+  dibujan encima y no dependen de esos tonos.
 - `layers()` devuelve su propia capa `background` en cada llamada. El estilo pone **una sola** capa
   de fondo, con identificador `fondo` y el color `flavor.background`; las de cada fuente la filtran.
-- Las capas de la fuente detallada llevan el prefijo `detalle:` en su identificador. Sin el prefijo,
-  las dos fuentes producirían los mismos identificadores y el estilo sería inválido.
-- Sin fuentes (`{ base: null, detalle: null }`) el estilo trae solo `fondo`, para poder abrir el mapa
-  mientras se resuelve el archivo base sin que MapLibre falle.
+- Las capas del regional llevan el prefijo `region:` y las del detalle, `detalle:`. Sin prefijo, las
+  fuentes producirían los mismos identificadores y el estilo sería inválido.
+- Sin fuentes (`{ base: null, region: null, detalle: null }`) el estilo trae solo `fondo`, para poder
+  abrir el mapa mientras se resuelven los archivos sin que MapLibre falle.
 
 `src/shared/pmtiles-uri.ts` arma la URI local y guarda el nombre del paquete incluido:
 
@@ -89,14 +93,17 @@ nunca queda en blanco (diseño §11.4).
 `pmtilesFileUri` acepta la ruta absoluta o la URI `file://` que entrega `expo-file-system`, y no
 duplica el esquema.
 
-### Apertura del paquete base
+### Apertura de los paquetes incluidos
 
-1. `metro.config.js` declara `pmtiles` en `resolver.assetExts`, así Metro copia el archivo al APK.
-2. `src/infrastructure/maps/expo-base-map.ts` resuelve el recurso con `Asset.fromModule` y
-   `downloadAsync`, y copia el archivo a `Paths.document/maps/base.pmtiles` (una sola vez; si ya
-   está, no lo vuelve a copiar).
-3. `src/application/map/prepare-base-map.ts` convierte esa ruta en `pmtiles://file://…`.
-4. `app/map.tsx` pide esa URI al abrir el lote. Si falla, el mapa cae al croquis y avisa.
+1. `metro.config.js` declara `pmtiles` en `resolver.assetExts`, así Metro copia los archivos al APK
+   (o al paquete de la actualización).
+2. `src/infrastructure/maps/expo-base-map.ts` resuelve cada recurso con `Asset.fromModule` y
+   `downloadAsync`, y lo copia a `Paths.document/maps/` (una sola vez; si ya está, no lo vuelve a
+   copiar). El regional usa el mismo camino; si falla, se responde `null` y no rompe el mapa.
+3. `src/application/map/prepare-base-map.ts` y `prepare-region-map.ts` convierten esas rutas en
+   `pmtiles://file://…`.
+4. `app/map.tsx` pide las URI al abrir el lote y las pasa a `PlotMap`. Si el base falla, el mapa cae
+   al croquis y avisa; si solo falta el regional, se ve el base.
 
 El puerto `src/ports/base-map.ts` (`BaseMapSource`) es lo que permite probar el caso de uso sin
 teléfono; el contexto de la app lo cablea con `expoBaseMap`.

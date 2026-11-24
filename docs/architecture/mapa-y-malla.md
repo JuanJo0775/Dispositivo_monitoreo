@@ -146,10 +146,16 @@ resultante: nadie debe leer la malla como si fuera la original de 0,4 ha.
 
 ## 8. Paquetes de mapa
 
-- **Incluido:** `assets/maps/base.pmtiles`, Colombia a zoom 0–6, versionado en el repositorio y
-  empaquetado en el APK por `plugins/with-map-assets.js`.
+- **Base incluido:** `assets/maps/base.pmtiles`, Colombia a zoom 0-6, versionado en el repositorio,
+  declarado como recurso de Metro (`pmtiles` en `assetExts`) y extraído a un archivo real con
+  `expo-asset`.
+- **Regional incluido:** `assets/maps/region.pmtiles`, Eje Cafetero a zoom 0-14, versionado y
+  extraído igual que el base. Es el que da detalle de caminos y construcciones al acercarse al lote.
 - **Detallado:** la persona importa un `.pmtiles` desde el teléfono en «Paquetes de mapa»; se copia
-  al almacenamiento privado y se dibuja encima del incluido. No se descarga nada.
+  al almacenamiento privado y se dibuja **encima** del regional y del base. No se descarga nada.
+- El estilo dibuja las fuentes en orden de detalle: `base`, `region`, `detalle`. Donde la de arriba
+  no tiene datos se ve la de abajo, así el mapa nunca queda en blanco. El regional es opcional: si
+  no se puede copiar, el mapa abre con el base.
 - Un paquete importado queda activo; «Usar solo el incluido» vuelve al base. Borrar el activo
   devuelve el mapa al incluido.
 - Al importar se comprueba la **firma** `PMTiles` en los primeros bytes, antes de leer el tamaño o

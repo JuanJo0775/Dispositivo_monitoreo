@@ -106,6 +106,9 @@ function makeServices() {
       async ensureLocalFile() {
         return '/documentos/maps/base.pmtiles';
       },
+      async ensureRegionFile() {
+        return '/documentos/maps/region.pmtiles';
+      },
     },
     deviceId: 'stick-01',
     thresholds,
@@ -235,7 +238,7 @@ describe('pantalla de mapa', () => {
     expect(pantalla.getByText('Unidad cartográfica: Chinchiná')).toBeTruthy();
     expect(pantalla.getByText('Área medida: 0,40 ha')).toBeTruthy();
     expect(pantalla.getByTestId('mapa-lote')).toBeTruthy();
-    expect(pantalla.getByText(/paquete incluido/)).toBeTruthy();
+    expect(pantalla.getByText(/paquetes incluidos/)).toBeTruthy();
 
     await fireEvent.press(pantalla.getByText('Ver paquetes de mapa'));
 

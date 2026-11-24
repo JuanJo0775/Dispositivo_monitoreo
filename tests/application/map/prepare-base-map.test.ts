@@ -7,6 +7,9 @@ function baseMapWith(path: string): BaseMapSource {
     async ensureLocalFile() {
       return path;
     },
+    async ensureRegionFile() {
+      return null;
+    },
   };
 }
 

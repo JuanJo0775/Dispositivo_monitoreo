@@ -17,3 +17,4 @@
 *.apk binary
 *.aab binary
 *.hbc binary
+*.pmtiles binary

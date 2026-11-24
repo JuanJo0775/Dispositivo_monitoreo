@@ -27,6 +27,26 @@ servidor.
 El archivo queda versionado porque el APK lo necesita para dibujar. Después de regenerarlo,
 `pmtiles verify assets/maps/base.pmtiles` debe terminar sin errores.
 
+## `region.pmtiles` (incluido, versionado)
+
+Cubre la zona piloto del Eje Cafetero con detalle de caminos, ríos y construcciones: zoom 0 a 14,
+12,8 MB, caja `-76.15,4.30,-75.15,5.35`. El `base` no tiene detalle a escala de lote: sin este
+paquete, al acercarse a medir el mapa se ve como una mancha.
+
+Se genera con el mismo script:
+
+```powershell
+node scripts/map/extract-pmtiles.mjs `
+  --source=https://build.protomaps.com/20261115.pmtiles `
+  --bbox=-76.15,4.30,-75.15,5.35 `
+  --maxzoom=14 `
+  --out=assets/maps/region.pmtiles
+```
+
+La app lo dibuja **encima** del base y **debajo** del paquete detallado que importe la persona.
+Si el archivo no se puede copiar al teléfono, el mapa abre igual con el base: el regional es una
+mejora, no un requisito.
+
 ## Paquetes detallados (no versionados)
 
 Para una zona de trabajo se genera un paquete con más zoom y se importa al teléfono:

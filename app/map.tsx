@@ -7,6 +7,7 @@ import { describePlotSpace, type PlotSpace } from '@/application/map/describe-pl
 import { ensurePlotDiagnoses } from '@/application/map/ensure-plot-diagnoses';
 import { getActiveMapPackage } from '@/application/map/manage-map-packages';
 import { prepareBaseMap } from '@/application/map/prepare-base-map';
+import { prepareRegionMap } from '@/application/map/prepare-region-map';
 import type { AptitudeClass } from '@/domain/diagnosis/types';
 import type { Plot } from '@/domain/farm/types';
 import { MAX_CELLS } from '@/domain/geo/grid';
@@ -57,6 +58,7 @@ export default function MapScreen() {
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(null);
   const [space, setSpace] = useState<PlotSpace | null>(null);
   const [baseUri, setBaseUri] = useState<string | null>(null);
+  const [regionUri, setRegionUri] = useState<string | null>(null);
   const [detailUri, setDetailUri] = useState<string | null>(null);
   const [selectedCellId, setSelectedCellId] = useState<string | null>(null);
   const [mapKey, setMapKey] = useState(0);
@@ -126,6 +128,7 @@ export default function MapScreen() {
       setSelectedCellId(null);
       setTilesFailed(false);
       setBaseUri(null);
+      setRegionUri(null);
 
       try {
         let aviso: string | null = null;
@@ -156,10 +159,12 @@ export default function MapScreen() {
         });
         const paquete = await paqueteActivo();
         const base = await prepararBaseMapa();
+        const region = await prepareRegionMap(baseMap);
 
         if (!cancelled) {
           setSpace(descrito);
           setBaseUri(base);
+          setRegionUri(region);
           setDetailUri(paquete === null ? null : pmtilesFileUri(paquete.path));
           setWarning(aviso ?? (base === null ? AVISO_MAPA_INCLUIDO : null));
           setError(null);
@@ -335,7 +340,8 @@ export default function MapScreen() {
             {detailUri === null ? (
               <View style={styles.notice}>
                 <Text style={styles.noticeText}>
-                  Mapa con el paquete incluido: no hay un paquete detallado activo.
+                  Mapa con los paquetes incluidos: general y regional. No hay un paquete detallado
+                  activo para este lote.
                 </Text>
                 <Pressable
                   accessibilityRole="button"
@@ -369,6 +375,7 @@ export default function MapScreen() {
                     key={mapKey}
                     space={space}
                     baseUri={baseUri}
+                    regionUri={regionUri}
                     detailUri={detailUri}
                     onSelectCell={setSelectedCellId}
                     onSelectPoint={abrirDiagnostico}
