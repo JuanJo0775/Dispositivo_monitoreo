@@ -16,6 +16,7 @@ import {
 } from '../../helpers/in-memory-map-package-files';
 import { makeInMemoryMapPackageStore } from '../../helpers/in-memory-map-package-store';
 import { makeInMemoryUserDataStore } from '../../helpers/in-memory-user-data-store';
+import { makeFakeUpdateService } from '../../helpers/update-service';
 
 /** Lo que el selector de archivos devuelve en la prueba. */
 const mockPickDocument = jest.fn();
@@ -71,6 +72,7 @@ function makeServices(
     baseMap: fakeBaseMap,
     deviceId: 'stick-01',
     thresholds: {} as unknown as ThresholdSet,
+    updates: makeFakeUpdateService(),
   };
 
   return { services, paquetes, settings, disk };

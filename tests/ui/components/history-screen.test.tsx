@@ -18,6 +18,7 @@ import { makeInMemoryUserDataStore } from '../../helpers/in-memory-user-data-sto
 import { makeInMemorySessionStore } from '../../helpers/in-memory-session-store';
 import { makeInMemoryStores } from '../../helpers/in-memory-stores';
 import { makeMeasurement } from '../../helpers/measurements';
+import { makeFakeUpdateService } from '../../helpers/update-service';
 
 /**
  * La pantalla de historial: cada medición muestra su lote y las que llegaron
@@ -84,6 +85,7 @@ function makeServices() {
     baseMap: fakeBaseMap,
     deviceId: 'stick-01',
     thresholds,
+    updates: makeFakeUpdateService(),
   };
 
   return { services, stores };

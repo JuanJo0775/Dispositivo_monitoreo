@@ -11,6 +11,7 @@ import { makeInMemorySettingsStore } from '../../helpers/in-memory-diagnosis-sto
 import { makeInMemoryMapPackageFiles } from '../../helpers/in-memory-map-package-files';
 import { makeInMemoryMapPackageStore } from '../../helpers/in-memory-map-package-store';
 import { makeInMemoryUserDataStore } from '../../helpers/in-memory-user-data-store';
+import { makeFakeUpdateService } from '../../helpers/update-service';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn() }),
@@ -23,7 +24,7 @@ jest.mock('expo-router', () => ({
 
 const thresholds = parseThresholdSet(rawSet);
 
-function makeServices() {
+function makeServices(updates = makeFakeUpdateService()) {
   const settings = makeInMemorySettingsStore();
   const packages = makeInMemoryMapPackageStore();
   const userData = makeInMemoryUserDataStore({
@@ -49,9 +50,10 @@ function makeServices() {
     baseMap: fakeBaseMap,
     deviceId: 'stick-01',
     thresholds,
+    updates,
   };
 
-  return { services, userData, files };
+  return { services, userData, files, updates };
 }
 
 describe('pantalla de ajustes', () => {
@@ -91,5 +93,71 @@ describe('pantalla de ajustes', () => {
 
     expect(userData.calls).toBe(0);
     expect(pantalla.getByText('Borrar todos mis datos')).toBeTruthy();
+  });
+
+  it('avisa cuando ya corre la última versión publicada', async () => {
+    const updates = makeFakeUpdateService({}, 'none');
+    const { services } = makeServices(updates);
+    const pantalla = await render(
+      <AppContext.Provider value={{ services, error: null }}>
+        <SettingsScreen />
+      </AppContext.Provider>,
+    );
+
+    await fireEvent.press(pantalla.getByText('Buscar actualización'));
+
+    await waitFor(() =>
+      expect(pantalla.getByText('Ya tenés la última versión publicada.')).toBeTruthy(),
+    );
+    expect(pantalla.queryByText('Aplicar y reiniciar')).toBeNull();
+  });
+
+  it('descarga la actualización y la aplica al reiniciar', async () => {
+    const updates = makeFakeUpdateService({}, 'downloaded');
+    const { services } = makeServices(updates);
+    const pantalla = await render(
+      <AppContext.Provider value={{ services, error: null }}>
+        <SettingsScreen />
+      </AppContext.Provider>,
+    );
+
+    await fireEvent.press(pantalla.getByText('Buscar actualización'));
+
+    await waitFor(() =>
+      expect(
+        pantalla.getByText('Actualización descargada. Se aplica al reiniciar la app.'),
+      ).toBeTruthy(),
+    );
+
+    await fireEvent.press(pantalla.getByText('Aplicar y reiniciar'));
+
+    await waitFor(() => expect(updates.applied).toBe(1));
+  });
+
+  it('muestra el origen de la versión que está corriendo', async () => {
+    const updates = makeFakeUpdateService({ kind: 'embedded', updateId: null });
+    const { services } = makeServices(updates);
+    const pantalla = await render(
+      <AppContext.Provider value={{ services, error: null }}>
+        <SettingsScreen />
+      </AppContext.Provider>,
+    );
+
+    expect(pantalla.getByText('Incluida en la instalación')).toBeTruthy();
+  });
+
+  it('no deja buscar actualizaciones en desarrollo', async () => {
+    const updates = makeFakeUpdateService({ enabled: false, kind: 'development' });
+    const { services } = makeServices(updates);
+    const pantalla = await render(
+      <AppContext.Provider value={{ services, error: null }}>
+        <SettingsScreen />
+      </AppContext.Provider>,
+    );
+
+    expect(pantalla.getByText('Desarrollo: sin actualizaciones')).toBeTruthy();
+    expect(
+      pantalla.getByRole('button', { name: 'Buscar actualización' }).props.accessibilityState,
+    ).toMatchObject({ disabled: true });
   });
 });

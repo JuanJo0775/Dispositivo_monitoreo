@@ -15,6 +15,7 @@ import type { UserDataStore } from '@/ports/stores/user-data-store';
 import type { StoreTransaction, UnitOfWork } from '@/ports/stores/unit-of-work';
 import type { StickGateway } from '@/ports/stick-gateway';
 import type { StickSync } from '@/ports/stick-sync';
+import type { UpdateService } from '@/ports/update-service';
 
 /** Almacenes que la UI usa: fincas, lotes, sesiones, diagnósticos, ajustes, sincronización y paquetes de mapa. */
 export interface AppStores extends StoreTransaction {
@@ -45,6 +46,8 @@ export interface AppServices {
   readonly deviceId: string;
   /** Set de umbrales activo: el motor lo usa para interpretar cualquier lectura. */
   readonly thresholds: ThresholdSet;
+  /** Actualizaciones de la app: consultar, descargar y aplicar. */
+  readonly updates: UpdateService;
 }
 
 export interface AppContextValue {

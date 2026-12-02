@@ -18,6 +18,7 @@ import { expoBaseMap } from '@/infrastructure/maps/expo-base-map';
 import { expoMapPackageFiles } from '@/infrastructure/maps/expo-map-package-files';
 import { importThresholdSet } from '@/infrastructure/thresholds/import-threshold-set';
 import { loadThresholdSet } from '@/infrastructure/thresholds/load-threshold-set';
+import { expoUpdateService } from '@/infrastructure/updates/expo-update-service';
 import { ACTIVE_THRESHOLDS_VERSION } from '@/shared/versions';
 
 import { AppContext, type AppServices } from './app-context';
@@ -132,6 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       baseMap: expoBaseMap,
       deviceId: connectedDeviceId ?? (mode === 'simulated' ? SIMULATED_DEVICE_ID : ''),
       thresholds: base.thresholds,
+      updates: expoUpdateService,
     };
   }, [activeGateway, base, connectedDeviceId, mode]);
 

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import Constants from 'expo-constants';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import { getSettings } from '@/application/settings/get-settings';
@@ -7,10 +8,28 @@ import { setTrialMode } from '@/application/settings/set-trial-mode';
 import { deleteUserData } from '@/application/privacy/delete-user-data';
 import { FACTORY_CALIBRATION_VERSION, ENGINE_VERSION } from '@/shared/versions';
 import { PrimaryButton } from '@/ui/components/primary-button';
+import { Card } from '@/ui/components/ui/card';
 import { ConfirmModal } from '@/ui/components/ui/confirm-modal';
 import { InfoRow } from '@/ui/components/ui/info-row';
+import { Notice } from '@/ui/components/ui/notice';
 import { useApp } from '@/ui/providers/app-context';
-import { colors } from '@/ui/theme';
+import { colors, spacing, typography } from '@/ui/theme';
+
+/** Versión de la app que declara `app.json`. */
+const APP_VERSION = Constants.expoConfig?.version ?? 'sin dato';
+
+/** Texto del origen de la versión que está corriendo. */
+function origenDelBundle(kind: 'embedded' | 'downloaded' | 'development'): string {
+  if (kind === 'embedded') {
+    return 'Incluida en la instalación';
+  }
+
+  if (kind === 'downloaded') {
+    return 'Descargada en el teléfono';
+  }
+
+  return 'Desarrollo: sin actualizaciones';
+}
 
 /**
  * Ajustes mínimos.
@@ -18,7 +37,7 @@ import { colors } from '@/ui/theme';
  * Solo presenta lo que hay y llama a los casos de uso: no borra datos ni decide reglas.
  */
 export default function SettingsScreen() {
-  const { stores, thresholds, mapFiles } = useApp();
+  const { stores, thresholds, mapFiles, updates } = useApp();
   const router = useRouter();
 
   const [trialMode, setTrialModeValue] = useState(false);
@@ -26,6 +45,12 @@ export default function SettingsScreen() {
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [running] = useState(() => updates.running());
+  const [checking, setChecking] = useState(false);
+  const [updateMessage, setUpdateMessage] = useState<string | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const [readyToApply, setReadyToApply] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -116,17 +141,88 @@ export default function SettingsScreen() {
     }
   }
 
+  async function handleCheckUpdate(): Promise<void> {
+    setChecking(true);
+    setUpdateError(null);
+    setUpdateMessage(null);
+
+    try {
+      const resultado = await updates.checkAndDownload();
+
+      if (resultado === 'none') {
+        setUpdateMessage('Ya tenés la última versión publicada.');
+      } else {
+        setReadyToApply(true);
+        setUpdateMessage('Actualización descargada. Se aplica al reiniciar la app.');
+      }
+    } catch {
+      setUpdateError(
+        'No se pudo buscar la actualización. Revisá la conexión a internet e intentá de nuevo.',
+      );
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function handleApplyUpdate(): Promise<void> {
+    setUpdateError(null);
+
+    try {
+      await updates.apply();
+    } catch {
+      setUpdateError(
+        'No se pudo reiniciar la app. Cerrala y volvé a abrirla para aplicar el cambio.',
+      );
+    }
+  }
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.card}>
+      <Card accent="primary">
         <Text style={styles.cardTitle}>Versiones activas</Text>
 
         <InfoRow label="Umbrales" value={thresholds.version} emphasis />
         <InfoRow label="Calibración" value={FACTORY_CALIBRATION_VERSION} emphasis />
         <InfoRow label="Motor de diagnóstico" value={ENGINE_VERSION} emphasis />
-      </View>
+      </Card>
 
-      <View style={styles.card}>
+      <Card accent="accent">
+        <Text style={styles.cardTitle}>Actualizaciones</Text>
+
+        <InfoRow label="Versión de la app" value={APP_VERSION} emphasis />
+        <InfoRow label="Origen" value={origenDelBundle(running.kind)} />
+        {running.updateId === null ? null : (
+          <InfoRow label="Identificador" value={running.updateId.slice(0, 8)} />
+        )}
+
+        <Text style={styles.hint}>
+          La app busca mejoras al abrirse y las aplica la próxima vez que la abrís. Nunca descarga
+          datos suyos ni necesita internet para funcionar: sin conexión, todo sigue igual.
+        </Text>
+
+        <PrimaryButton
+          label="Buscar actualización"
+          variant="secondary"
+          disabled={checking || !running.enabled}
+          onPress={() => {
+            void handleCheckUpdate();
+          }}
+        />
+
+        {readyToApply ? (
+          <PrimaryButton
+            label="Aplicar y reiniciar"
+            onPress={() => {
+              void handleApplyUpdate();
+            }}
+          />
+        ) : null}
+
+        {updateMessage !== null ? <Notice tone="success">{updateMessage}</Notice> : null}
+        {updateError !== null ? <Notice tone="danger">{updateError}</Notice> : null}
+      </Card>
+
+      <Card accent="wine">
         <Text style={styles.cardTitle}>Modo ensayo</Text>
 
         <View style={styles.switchRow}>
@@ -154,9 +250,9 @@ export default function SettingsScreen() {
             thumbColor={colors.surface}
           />
         </View>
-      </View>
+      </Card>
 
-      <View style={styles.card}>
+      <Card accent="terracotta">
         <Text style={styles.cardTitle}>Sus datos</Text>
 
         <Text style={styles.hint}>
@@ -172,7 +268,7 @@ export default function SettingsScreen() {
             setConfirmingDelete(true);
           }}
         />
-      </View>
+      </Card>
 
       <ConfirmModal
         visible={confirmingDelete}
@@ -186,18 +282,16 @@ export default function SettingsScreen() {
         }}
       />
 
-      {message !== null ? <Text style={styles.message}>{message}</Text> : null}
-      {error !== null ? <Text style={styles.error}>{error}</Text> : null}
+      {message !== null ? <Notice tone="success">{message}</Notice> : null}
+      {error !== null ? <Notice tone="danger">{error}</Notice> : null}
 
-      <View style={styles.actions}>
-        <PrimaryButton
-          label="Ver aviso de privacidad"
-          variant="secondary"
-          onPress={() => {
-            router.push('/privacy');
-          }}
-        />
-      </View>
+      <PrimaryButton
+        label="Ver aviso de privacidad"
+        variant="secondary"
+        onPress={() => {
+          router.push('/privacy');
+        }}
+      />
     </ScrollView>
   );
 }
@@ -208,31 +302,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    padding: 16,
-    gap: 16,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    gap: 6,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
   },
   cardTitle: {
-    fontSize: 13,
+    ...typography.caption,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: colors.textMuted,
+    fontSize: 12,
+    fontWeight: '700',
   },
   label: {
-    fontSize: 16,
+    ...typography.body,
     color: colors.textMuted,
   },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
     minHeight: 48,
   },
   switchLabel: {
@@ -242,19 +330,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   hint: {
-    fontSize: 14,
+    ...typography.caption,
     lineHeight: 20,
-    color: colors.textMuted,
-  },
-  message: {
-    fontSize: 15,
-    color: colors.primary,
-  },
-  error: {
-    fontSize: 15,
-    color: colors.danger,
-  },
-  actions: {
-    gap: 12,
   },
 });

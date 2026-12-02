@@ -20,6 +20,7 @@ import { makeInMemoryUserDataStore } from '../../helpers/in-memory-user-data-sto
 import { makeInMemorySessionStore } from '../../helpers/in-memory-session-store';
 import { makeInMemoryStores } from '../../helpers/in-memory-stores';
 import { makeMeasurement } from '../../helpers/measurements';
+import { makeFakeUpdateService } from '../../helpers/update-service';
 
 /** Lo que la pantalla pidió al enrutador. */
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn() };
@@ -112,6 +113,7 @@ function makeServices() {
     },
     deviceId: 'stick-01',
     thresholds,
+    updates: makeFakeUpdateService(),
   };
 
   return { services, stores, diagnoses, packages };

@@ -17,6 +17,7 @@ import {
 import { makeInMemoryFarmStore } from '../../helpers/in-memory-farm-store';
 import { makeInMemorySessionStore } from '../../helpers/in-memory-session-store';
 import { makeInMemoryStores } from '../../helpers/in-memory-stores';
+import { makeFakeUpdateService } from '../../helpers/update-service';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -79,6 +80,7 @@ function makeServices(gateway: StickGateway): AppServices {
     baseMap: fakeBaseMap,
     deviceId: 'simulated-stick',
     thresholds,
+    updates: makeFakeUpdateService(),
   };
 }
 
