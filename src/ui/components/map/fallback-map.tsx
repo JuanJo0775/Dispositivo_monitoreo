@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlotSpace } from '@/application/map/describe-plot-space';
+import { colors } from '@/ui/theme';
 
 import {
   cellBorderColor,
@@ -120,7 +121,7 @@ function PointDot({ percent, onPress }: { percent: PercentPoint; onPress?: () =>
         {
           left: `${leftPct}%`,
           top: `${topPct}%`,
-          backgroundColor: point.position.quality === 'imprecisa' ? '#FFFFFF' : relleno,
+          backgroundColor: point.position.quality === 'imprecisa' ? colors.surface : relleno,
           borderColor: relleno,
         },
       ]}
@@ -133,30 +134,30 @@ const styles = StyleSheet.create({
   container: {
     gap: 8,
     padding: 16,
-    backgroundColor: '#F7F5EF',
+    backgroundColor: colors.background,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
   },
   title: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
   },
   hint: {
     fontSize: 13,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   empty: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
     paddingVertical: 24,
     textAlign: 'center',
   },
   canvas: {
     width: '100%',
     minHeight: 160,
-    backgroundColor: '#E9DFD2',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 8,
     overflow: 'hidden',
   },

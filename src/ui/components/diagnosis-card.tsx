@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { AptitudeClass, DiagnosisAlert, DiagnosisResult } from '@/domain/diagnosis/types';
 import { MISSING_VALUE_TEXT, formatNumber } from '@/shared/format';
 import { CLASS_LABELS, ROLE_LABELS, VARIABLE_LABELS } from '@/ui/labels';
+import { colors } from '@/ui/theme';
 
 /**
  * Tarjeta de diagnóstico: clases, factor limitante, variables, alertas y evidencia.
@@ -297,10 +298,10 @@ export function DiagnosisCard({ result }: DiagnosisCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
     padding: 16,
     gap: 20,
   },
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   classRow: {
     flexDirection: 'row',
@@ -327,34 +328,34 @@ const styles = StyleSheet.create({
   classLabel: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   classCode: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   none: {
     fontSize: 16,
-    color: '#8D321D',
+    color: colors.danger,
     fontWeight: '600',
   },
   note: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   factorName: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   factorValue: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#2D3733',
+    color: colors.text,
   },
   variableRow: {
     borderTopWidth: 1,
-    borderTopColor: '#E2F0E3',
+    borderTopColor: colors.primarySoft,
     paddingTop: 10,
     gap: 4,
   },
@@ -367,23 +368,23 @@ const styles = StyleSheet.create({
   variableName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
   },
   variableRole: {
     fontSize: 13,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   variableValue: {
     fontSize: 18,
-    color: '#2D3733',
+    color: colors.text,
   },
   variableBand: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   variableNote: {
     fontSize: 13,
-    color: '#8D321D',
+    color: colors.danger,
   },
   alertRow: {
     gap: 2,
@@ -391,28 +392,28 @@ const styles = StyleSheet.create({
   alertSeverity: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#8D321D',
+    color: colors.danger,
   },
   alertSeverityInfo: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   alertMessage: {
     fontSize: 15,
-    color: '#2D3733',
+    color: colors.text,
   },
   evidenceLabel: {
     fontSize: 13,
-    color: '#4E5D59',
+    color: colors.textMuted,
     marginTop: 6,
   },
   evidenceValue: {
     fontSize: 16,
-    color: '#2D3733',
+    color: colors.text,
   },
   evidenceItem: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
 });

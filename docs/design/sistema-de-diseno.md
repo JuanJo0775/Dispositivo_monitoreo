@@ -84,6 +84,8 @@ concluyente). Cambiar la marca no puede cambiar lo que dice el mapa.
 | `ListItem` | `src/ui/components/ui/list-item.tsx` | Fila de lista con título, contexto, dato y acción |
 | `SearchField` | `src/ui/components/ui/search-field.tsx` | Búsqueda que filtra mientras se escribe |
 | `FilterChips` | `src/ui/components/ui/filter-chips.tsx` | Filtro de una sola elección, con «Todos» |
+| `SelectField` | `src/ui/components/ui/select-field.tsx` | Elegir una opción de una lista larga, en hoja inferior |
+| `BottomSheet` | `src/ui/components/ui/bottom-sheet.tsx` | Hoja inferior reutilizable para elegir o confirmar |
 | `ConfirmModal` | `src/ui/components/ui/confirm-modal.tsx` | Confirmar lo que no se puede deshacer |
 
 El kit se inspira en los componentes de `cofinet_appmovil_copia`, pero se reescribió con los tokens

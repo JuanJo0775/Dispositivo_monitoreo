@@ -6,6 +6,7 @@ import { formatArea, formatDateTimeLocal, formatNumber } from '@/shared/format';
 import { VARIABLE_LABELS } from '@/ui/labels';
 
 import { cellLabel, classRangeLabel, CLASS_LABELS, INCONCLUSIVE_LABEL } from './map-colors';
+import { colors } from '@/ui/theme';
 
 export interface CellSheetProps {
   space: PlotSpace;
@@ -176,11 +177,11 @@ const styles = StyleSheet.create({
   sheet: {
     gap: 8,
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
     maxHeight: 420,
   },
   header: {
@@ -196,11 +197,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   subtitle: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   close: {
     minHeight: 44,
@@ -213,15 +214,15 @@ const styles = StyleSheet.create({
   closeText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
   },
   area: {
     fontSize: 14,
-    color: '#2D3733',
+    color: colors.text,
   },
   reason: {
     fontSize: 14,
-    color: '#8D321D',
+    color: colors.danger,
   },
   groups: {
     flexDirection: 'row',
@@ -230,8 +231,8 @@ const styles = StyleSheet.create({
   },
   group: {
     fontSize: 14,
-    color: '#2D3733',
-    backgroundColor: '#F3ECE2',
+    color: colors.text,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -242,16 +243,16 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
     marginTop: 4,
   },
   summaryRow: {
     fontSize: 14,
-    color: '#2D3733',
+    color: colors.text,
   },
   empty: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   list: {
     maxHeight: 160,
@@ -262,17 +263,17 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF0EA',
+    borderBottomColor: colors.border,
   },
   measurementPressed: {
-    backgroundColor: '#E2F0E3',
+    backgroundColor: colors.primarySoft,
   },
   measurementTime: {
     fontSize: 14,
-    color: '#2D3733',
+    color: colors.text,
   },
   measurementState: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
 });

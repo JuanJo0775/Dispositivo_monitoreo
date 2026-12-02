@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { SyncSummary } from '@/application/sync/sync-from-stick';
+import { colors } from '@/ui/theme';
 
 export interface SyncStatusProps {
   /** Resultado de la última sincronización; `null` si todavía no hubo ninguna. */
@@ -96,16 +97,16 @@ export function SyncStatus({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
     padding: 16,
     gap: 8,
   },
   label: {
     fontSize: 13,
-    color: '#4E5D59',
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -120,29 +121,29 @@ const styles = StyleSheet.create({
   key: {
     flexShrink: 1,
     fontSize: 15,
-    color: '#2D3733',
+    color: colors.text,
   },
   value: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   hint: {
     fontSize: 15,
-    color: '#015439',
+    color: colors.primary,
   },
   empty: {
     fontSize: 15,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   warning: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#8D321D',
+    color: colors.danger,
   },
   error: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#8D321D',
+    color: colors.danger,
   },
 });

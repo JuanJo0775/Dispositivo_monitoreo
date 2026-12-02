@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { AptitudeClass } from '@/domain/diagnosis/types';
+import { colors } from '@/ui/theme';
 
 import {
   CLASS_COLORS,
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
   },
   items: {
     flexDirection: 'row',
@@ -122,13 +123,13 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 3,
     borderWidth: 1,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
   },
   twoToneSwatch: {
     borderWidth: 3,
   },
   label: {
     fontSize: 14,
-    color: '#2D3733',
+    color: colors.text,
   },
 });

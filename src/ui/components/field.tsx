@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { MISSING_VALUE_TEXT } from '@/shared/format';
+import { colors } from '@/ui/theme';
 
 export interface FieldProps {
   /** Qué es el dato que se muestra. */
@@ -34,10 +35,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   value: {
     fontSize: 16,
-    color: '#2D3733',
+    color: colors.text,
   },
 });

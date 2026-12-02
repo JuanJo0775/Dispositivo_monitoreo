@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Plot } from '@/domain/farm/types';
+import { colors } from '@/ui/theme';
 
 export interface PlotPickerProps {
   /** Lotes que se pueden elegir. */
@@ -76,7 +77,7 @@ const styles = StyleSheet.create({
   },
   empty: {
     fontSize: 15,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   row: {
     minHeight: 48,
@@ -88,19 +89,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   rowSelected: {
     borderWidth: 2,
-    borderColor: '#015439',
+    borderColor: colors.primary,
   },
   rowPressed: {
-    backgroundColor: '#E2F0E3',
+    backgroundColor: colors.primarySoft,
   },
   name: {
     fontSize: 16,
-    color: '#2D3733',
+    color: colors.text,
   },
   text: {
     flexShrink: 1,
@@ -108,15 +109,15 @@ const styles = StyleSheet.create({
   },
   farm: {
     fontSize: 13,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   nameSelected: {
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   tag: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
   },
 });

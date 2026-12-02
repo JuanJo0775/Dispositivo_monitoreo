@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { savePlot } from '@/application/farm/save-plot';
@@ -10,28 +10,16 @@ import { PrimaryButton } from '@/ui/components/primary-button';
 import { Card } from '@/ui/components/ui/card';
 import { FormSection } from '@/ui/components/ui/form-section';
 import { Notice } from '@/ui/components/ui/notice';
+import { SelectField, type SelectOption } from '@/ui/components/ui/select-field';
 import { TextField } from '@/ui/components/ui/text-field';
 import { useApp } from '@/ui/providers/app-context';
-import { colors, radius, spacing, typography } from '@/ui/theme';
+import { colors, spacing, typography } from '@/ui/theme';
 
 /** Clave de ajustes donde vive el contador de lotes. */
 const CONTADOR_LOTES = 'next_plot_id';
 
 /** Profundidad de muestreo que se ofrece por defecto, en centímetros. */
 const PROFUNDIDAD_POR_DEFECTO = '20';
-
-interface Opcion<T extends string | null> {
-  valor: T;
-  etiqueta: string;
-}
-
-interface GrupoOpcionesProps<T extends string | null> {
-  label: string;
-  opciones: readonly Opcion<T>[];
-  valor: T;
-  onChange: (valor: T) => void;
-  textoSinElegir: string;
-}
 
 /**
  * Identificador legible de lote: `lote-1`, `lote-2`, …
@@ -60,49 +48,6 @@ function textoANumero(texto: string): number | null {
   return Number(limpio);
 }
 
-/** Grupo de opciones excluyentes. La elección se dice con palabras, no solo con color. */
-function GrupoOpciones<T extends string | null>({
-  label,
-  opciones,
-  valor,
-  onChange,
-  textoSinElegir,
-}: GrupoOpcionesProps<T>) {
-  const elegida = opciones.find((opcion) => opcion.valor === valor);
-
-  return (
-    <View style={styles.grupo}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.opciones}>
-        {opciones.map((opcion) => {
-          const activa = opcion.valor === valor;
-
-          return (
-            <Pressable
-              key={opcion.valor ?? 'sin-valor'}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: activa }}
-              onPress={() => onChange(opcion.valor)}
-              style={({ pressed }) => [
-                styles.opcion,
-                activa && styles.opcionActiva,
-                pressed && styles.presionado,
-              ]}
-            >
-              <Text style={[styles.opcionTexto, activa && styles.opcionTextoActiva]}>
-                {opcion.etiqueta}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={styles.elegido}>
-        {elegida === undefined ? textoSinElegir : `Elegido: ${elegida.etiqueta}`}
-      </Text>
-    </View>
-  );
-}
-
 export default function PlotFormScreen() {
   const { stores, thresholds } = useApp();
   const router = useRouter();
@@ -127,35 +72,35 @@ export default function PlotFormScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const opcionesCultivo = useMemo<Opcion<string>[]>(
+  const opcionesCultivo = useMemo<SelectOption<string>[]>(
     () =>
       Object.entries(thresholds.crops).map(([clave, cultivo]) => ({
-        valor: clave,
-        etiqueta: cultivo.label,
+        value: clave,
+        label: cultivo.label,
       })),
     [thresholds],
   );
 
-  const opcionesUnidad = useMemo<Opcion<string>[]>(
+  const opcionesUnidad = useMemo<SelectOption<string>[]>(
     () =>
       Object.entries(thresholds.cartographicUnits).map(([clave, unidad]) => ({
-        valor: clave,
-        etiqueta: unidad.label,
+        value: clave,
+        label: unidad.label,
       })),
     [thresholds],
   );
 
-  const opcionesCultivoSecundario = useMemo<Opcion<string | null>[]>(
-    () => [{ valor: null, etiqueta: 'Ninguno' }, ...opcionesCultivo],
+  const opcionesCultivoSecundario = useMemo<SelectOption<string | null>[]>(
+    () => [{ value: null, label: 'Ninguno' }, ...opcionesCultivo],
     [opcionesCultivo],
   );
 
-  const opcionesDrenaje = useMemo<Opcion<Drainage>[]>(
+  const opcionesDrenaje = useMemo<SelectOption<Drainage>[]>(
     () => [
-      { valor: 'bien_drenado', etiqueta: 'Bien drenado' },
-      { valor: 'moderado', etiqueta: 'Moderado' },
-      { valor: 'deficiente', etiqueta: 'Deficiente' },
-      { valor: 'encharcado', etiqueta: 'Encharcado' },
+      { value: 'bien_drenado', label: 'Bien drenado' },
+      { value: 'moderado', label: 'Moderado' },
+      { value: 'deficiente', label: 'Deficiente' },
+      { value: 'encharcado', label: 'Encharcado' },
     ],
     [],
   );
@@ -317,36 +262,40 @@ export default function PlotFormScreen() {
 
       <Card accent="accent">
         <FormSection title="Cultivo y suelo">
-          <GrupoOpciones
+          <SelectField
             label="Cultivo principal"
-            opciones={opcionesCultivo}
-            valor={cropPrimary}
+            value={cropPrimary}
+            options={opcionesCultivo}
             onChange={setCropPrimary}
-            textoSinElegir="Sin cultivo principal elegido"
+            placeholder="Elegí el cultivo principal"
+            disabled={loading}
           />
 
-          <GrupoOpciones
+          <SelectField
             label="Cultivo asociado"
-            opciones={opcionesCultivoSecundario}
-            valor={cropSecondary}
+            value={cropSecondary}
+            options={opcionesCultivoSecundario}
             onChange={setCropSecondary}
-            textoSinElegir="Sin cultivo asociado"
+            placeholder="Sin cultivo asociado"
+            disabled={loading}
           />
 
-          <GrupoOpciones
+          <SelectField
             label="Unidad cartográfica"
-            opciones={opcionesUnidad}
-            valor={cartographicUnit}
+            value={cartographicUnit}
+            options={opcionesUnidad}
             onChange={setCartographicUnit}
-            textoSinElegir="Sin unidad cartográfica"
+            placeholder="Elegí la unidad cartográfica"
+            disabled={loading}
           />
 
-          <GrupoOpciones
+          <SelectField
             label="Drenaje"
-            opciones={opcionesDrenaje}
-            valor={drainage}
+            value={drainage}
+            options={opcionesDrenaje}
             onChange={setDrainage}
-            textoSinElegir="Drenaje sin informar"
+            placeholder="Drenaje sin informar"
+            disabled={loading}
           />
         </FormSection>
       </Card>
@@ -447,51 +396,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     ...typography.subtitle,
-  },
-  grupo: {
-    gap: spacing.sm,
-  },
-  label: {
-    ...typography.caption,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  opciones: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  opcion: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  opcionActiva: {
-    borderWidth: 2,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  presionado: {
-    opacity: 0.85,
-  },
-  opcionTexto: {
-    ...typography.body,
-    color: colors.text,
-  },
-  opcionTextoActiva: {
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  elegido: {
-    ...typography.caption,
-    fontSize: 12,
   },
   actions: {
     gap: spacing.md,
