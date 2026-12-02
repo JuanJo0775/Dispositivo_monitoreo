@@ -6,6 +6,7 @@ import type { DiagnosisResult } from '@/domain/diagnosis/types';
 import { formatDateTimeLocal } from '@/shared/format';
 import { DiagnosisCard } from '@/ui/components/diagnosis-card';
 import { useApp } from '@/ui/providers/app-context';
+import { colors } from '@/ui/theme';
 
 /**
  * Diagnóstico de una medición.
@@ -88,7 +89,7 @@ export default function DiagnosisScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F1E8',
+    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
@@ -97,22 +98,22 @@ const styles = StyleSheet.create({
   date: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
     padding: 16,
     gap: 6,
   },
   empty: {
     fontSize: 16,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   error: {
     fontSize: 15,
-    color: '#8D321D',
+    color: colors.danger,
   },
 });

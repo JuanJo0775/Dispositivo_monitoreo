@@ -21,7 +21,14 @@ import { MapLegend } from '@/ui/components/map/map-legend';
 import { PlotMap } from '@/ui/components/map/plot-map';
 import { PointList } from '@/ui/components/map/point-list';
 import { PlotPicker } from '@/ui/components/plot-picker';
+import { Card } from '@/ui/components/ui/card';
+import { EmptyState } from '@/ui/components/ui/empty-state';
+import { InfoRow } from '@/ui/components/ui/info-row';
+import { ListItem } from '@/ui/components/ui/list-item';
+import { Notice } from '@/ui/components/ui/notice';
+import { StatCard } from '@/ui/components/ui/stat-card';
 import { useApp } from '@/ui/providers/app-context';
+import { colors, radius, spacing, typography } from '@/ui/theme';
 
 /** Texto cuando la app no pudo completar los diagnósticos que faltaban. */
 const AVISO_DIAGNOSTICOS =
@@ -262,19 +269,13 @@ export default function MapScreen() {
 
   if (plots.length === 0) {
     return (
-      <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>Todavía no hay lotes registrados.</Text>
-        <Text style={styles.emptyDetail}>
-          Crea una finca y su primer lote para ver acá la malla de lo medido.
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Ir a fincas y lotes"
-          onPress={() => router.push('/farms')}
-          style={styles.linkButton}
-        >
-          <Text style={styles.linkText}>Ir a fincas y lotes</Text>
-        </Pressable>
+      <View style={styles.emptyScreen}>
+        <EmptyState
+          title="Todavía no hay lotes registrados."
+          message="Crea una finca y su primer lote para ver acá la malla de lo medido."
+          actionLabel="Ir a fincas y lotes"
+          onAction={() => router.push('/farms')}
+        />
       </View>
     );
   }
@@ -307,11 +308,11 @@ export default function MapScreen() {
       />
 
       {plot === null ? null : (
-        <View style={styles.header}>
+        <Card accent="primary" testID="encabezado-lote">
           <Text style={styles.plotName}>{plot.name}</Text>
-          <Text style={styles.headerLine}>Cultivo: {cultivo ?? 'sin dato'}</Text>
-          <Text style={styles.headerLine}>Unidad cartográfica: {unidad ?? 'sin dato'}</Text>
-          <Text style={styles.headerLine}>Área medida: {areaMedida}</Text>
+          <InfoRow label="Cultivo" value={cultivo ?? 'sin dato'} />
+          <InfoRow label="Unidad cartográfica" value={unidad ?? 'sin dato'} />
+          <InfoRow label="Área medida" value={areaMedida} emphasis />
           {notaMalla === null ? null : <Text style={styles.headerNote}>{notaMalla}</Text>}
 
           {faltaContexto ? (
@@ -324,11 +325,11 @@ export default function MapScreen() {
               <Text style={styles.linkText}>Completar lote</Text>
             </Pressable>
           ) : null}
-        </View>
+        </Card>
       )}
 
-      {error !== null ? <Text style={styles.error}>{error}</Text> : null}
-      {warning !== null ? <Text style={styles.warning}>{warning}</Text> : null}
+      {error !== null ? <Notice tone="danger">{error}</Notice> : null}
+      {warning !== null ? <Notice tone="warning">{warning}</Notice> : null}
 
       {space === null ? (
         <Text style={styles.note}>
@@ -338,7 +339,7 @@ export default function MapScreen() {
         <>
           <View style={styles.mapBlock}>
             {detailUri === null ? (
-              <View style={styles.notice}>
+              <Notice tone="info" title="Mapa incluido">
                 <Text style={styles.noticeText}>
                   Mapa con los paquetes incluidos: general y regional. No hay un paquete detallado
                   activo para este lote.
@@ -351,7 +352,7 @@ export default function MapScreen() {
                 >
                   <Text style={styles.linkText}>Ver paquetes de mapa</Text>
                 </Pressable>
-              </View>
+              </Notice>
             ) : null}
 
             <View style={styles.mapFrame}>
@@ -385,7 +386,7 @@ export default function MapScreen() {
               )}
             </View>
 
-            {tilesFailed ? <Text style={styles.warning}>{AVISO_TESELAS}</Text> : null}
+            {tilesFailed ? <Notice tone="warning">{AVISO_TESELAS}</Notice> : null}
 
             <View style={styles.mapFooter}>
               <Pressable
@@ -400,7 +401,30 @@ export default function MapScreen() {
             </View>
           </View>
 
-          <Text style={styles.summary}>{resumenDeConteos(space)}</Text>
+          <View accessible accessibilityLabel={resumenDeConteos(space)} style={styles.stats}>
+            <StatCard
+              label="Celdas con dato"
+              value={String(space.counts.cellsWithData)}
+              unit={`de ${space.counts.cells}`}
+              tone="primary"
+            />
+            <StatCard
+              label="Celdas sin dato"
+              value={String(space.counts.cellsWithoutData)}
+              tone="neutral"
+            />
+            <StatCard
+              label="No concluyente"
+              value={String(space.counts.cellsInconclusive)}
+              tone="warning"
+            />
+            <StatCard
+              label="Puntos"
+              value={String(space.counts.points)}
+              hint={`${space.counts.withoutPosition} sin posición`}
+              tone="accent"
+            />
+          </View>
 
           {loadingSpace ? <Text style={styles.note}>Actualizando el mapa…</Text> : null}
 
@@ -475,16 +499,12 @@ function AlertRow({
   const abrir = measurementId === null ? undefined : () => onOpen(measurementId);
 
   return (
-    <Pressable
-      accessibilityRole={abrir === undefined ? undefined : 'button'}
-      accessibilityLabel={message}
-      disabled={abrir === undefined}
+    <ListItem
+      title={message}
+      leading={<Text style={styles.alertCount}>{count}</Text>}
       onPress={abrir}
-      style={({ pressed }) => [styles.alertRow, pressed && styles.alertPressed]}
-    >
-      <Text style={styles.alertCount}>{count}</Text>
-      <Text style={styles.alertMessage}>{message}</Text>
-    </Pressable>
+      accessibilityLabel={message}
+    />
   );
 }
 
@@ -500,164 +520,103 @@ function resumenDeConteos(space: PlotSpace): string {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
   },
   content: {
-    padding: 16,
-    gap: 12,
-  },
-  header: {
-    gap: 2,
-    padding: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
   },
   plotName: {
-    fontSize: 19,
-    fontWeight: '700',
-    color: '#015439',
-  },
-  headerLine: {
-    fontSize: 14,
-    color: '#2D3733',
+    ...typography.title,
+    color: colors.primary,
   },
   headerNote: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: '#4E5D59',
+    ...typography.caption,
+    fontSize: 12,
+    lineHeight: 16,
   },
   mapBlock: {
-    gap: 8,
+    gap: spacing.sm,
   },
   mapFrame: {
     minHeight: 260,
-    borderRadius: 12,
+    borderRadius: radius.md,
     overflow: 'hidden',
-    backgroundColor: '#E9DFD2',
-  },
-  notice: {
-    gap: 2,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: '#F3ECE2',
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
+    backgroundColor: colors.surfaceMuted,
   },
   noticeText: {
-    fontSize: 14,
-    color: '#2D3733',
+    ...typography.caption,
+    color: colors.text,
   },
   mapFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: spacing.sm,
   },
   zoomButton: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderRadius: 10,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: '#015439',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
   },
   zoomPressed: {
-    backgroundColor: '#E2F0E3',
+    backgroundColor: colors.primarySoft,
   },
   zoomText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#015439',
+    ...typography.label,
+    color: colors.primary,
   },
   attribution: {
     flexShrink: 1,
+    ...typography.caption,
     fontSize: 12,
-    color: '#4E5D59',
     textAlign: 'right',
   },
-  summary: {
-    fontSize: 15,
-    color: '#2D3733',
+  stats: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   section: {
-    gap: 6,
-    paddingTop: 4,
+    gap: spacing.xs,
+    paddingTop: spacing.xs,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#015439',
+    ...typography.label,
+    color: colors.primary,
   },
   sectionEmpty: {
-    fontSize: 14,
-    color: '#4E5D59',
-  },
-  alertRow: {
-    flexDirection: 'row',
-    gap: 8,
-    padding: 10,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
-  },
-  alertPressed: {
-    backgroundColor: '#E2F0E3',
+    ...typography.body,
+    color: colors.textMuted,
   },
   alertCount: {
     minWidth: 20,
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
-    color: '#015439',
-  },
-  alertMessage: {
-    flexShrink: 1,
-    fontSize: 14,
-    color: '#2D3733',
+    color: colors.primary,
+    textAlign: 'center',
   },
   note: {
-    padding: 16,
-    fontSize: 14,
-    color: '#4E5D59',
-  },
-  warning: {
-    padding: 12,
-    fontSize: 14,
-    color: '#8D321D',
-    backgroundColor: '#FBEDE0',
-    borderRadius: 10,
-  },
-  error: {
-    fontSize: 15,
-    color: '#8D321D',
+    padding: spacing.lg,
+    ...typography.body,
+    color: colors.textMuted,
   },
   linkButton: {
     minHeight: 44,
     justifyContent: 'center',
   },
   linkText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#015439',
+    ...typography.label,
+    color: colors.primary,
   },
-  empty: {
+  emptyScreen: {
     flex: 1,
-    alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-    padding: 24,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#015439',
-    textAlign: 'center',
-  },
-  emptyDetail: {
-    fontSize: 15,
-    color: '#4E5D59',
-    textAlign: 'center',
+    backgroundColor: colors.background,
   },
 });

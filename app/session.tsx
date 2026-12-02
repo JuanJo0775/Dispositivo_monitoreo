@@ -9,8 +9,13 @@ import type { SettingsStore } from '@/ports/stores/settings-store';
 import { Field } from '@/ui/components/field';
 import { PlotPicker } from '@/ui/components/plot-picker';
 import { PrimaryButton } from '@/ui/components/primary-button';
+import { Badge } from '@/ui/components/ui/badge';
+import { Card } from '@/ui/components/ui/card';
+import { FormSection } from '@/ui/components/ui/form-section';
+import { Notice } from '@/ui/components/ui/notice';
 import { useStickStatus } from '@/ui/hooks/use-stick-status';
 import { useApp } from '@/ui/providers/app-context';
+import { colors, spacing, typography } from '@/ui/theme';
 
 /** Clave de ajustes donde vive el contador de sesiones. */
 const CONTADOR_SESIONES = 'next_session_id';
@@ -149,44 +154,48 @@ export default function SessionScreen() {
       </Text>
 
       <View style={styles.statusRow}>
-        <Text style={styles.statusLabel}>Bastón:</Text>
-        <Text style={styles.statusValue}>{status.connected ? 'conectado' : 'desconectado'}</Text>
-      </View>
-
-      <View style={styles.form}>
-        <Text style={styles.label}>Lote</Text>
-        <PlotPicker
-          plots={plots}
-          selectedPlotId={selectedPlotId}
-          onSelect={(item) => setSelectedPlotId(item.id)}
-          farmNames={farmNames}
-          emptyMessage="Todavía no hay lotes registrados. Crea una finca y un lote primero."
+        <Text style={styles.statusLabel}>Bastón</Text>
+        <Badge
+          label={status.connected ? 'conectado' : 'desconectado'}
+          tone={status.connected ? 'success' : 'neutral'}
         />
       </View>
 
-      <View style={styles.form}>
-        <Text style={styles.label}>Contexto de la sesión</Text>
+      <Card accent="primary">
+        <FormSection title="Lote">
+          <PlotPicker
+            plots={plots}
+            selectedPlotId={selectedPlotId}
+            onSelect={(item) => setSelectedPlotId(item.id)}
+            farmNames={farmNames}
+            emptyMessage="Todavía no hay lotes registrados. Crea una finca y un lote primero."
+          />
+        </FormSection>
+      </Card>
 
-        {plot === null ? (
-          <Text style={styles.empty}>Elige un lote para ver su contexto.</Text>
-        ) : (
-          <View style={styles.fields}>
-            <Field label="Lote" value={plot.name} />
-            <Field label="Cultivo principal" value={etiquetaCultivo(plot.cropPrimary)} />
-            <Field label="Cultivo asociado" value={etiquetaCultivo(plot.cropSecondary)} />
-            <Field label="Unidad cartográfica" value={etiquetaUnidad(plot.cartographicUnit)} />
-            <Field
-              label="Profundidad de muestreo"
-              value={plot.depthCm === null ? null : `${plot.depthCm} cm`}
-            />
-            <Field label="Última fertilización" value={plot.lastFertilizationDate} />
-            <Field label="Versión de umbrales" value={thresholds.version} />
-          </View>
-        )}
-      </View>
+      <Card accent="accent">
+        <FormSection title="Contexto de la sesión">
+          {plot === null ? (
+            <Text style={styles.empty}>Elige un lote para ver su contexto.</Text>
+          ) : (
+            <View style={styles.fields}>
+              <Field label="Lote" value={plot.name} />
+              <Field label="Cultivo principal" value={etiquetaCultivo(plot.cropPrimary)} />
+              <Field label="Cultivo asociado" value={etiquetaCultivo(plot.cropSecondary)} />
+              <Field label="Unidad cartográfica" value={etiquetaUnidad(plot.cartographicUnit)} />
+              <Field
+                label="Profundidad de muestreo"
+                value={plot.depthCm === null ? null : `${plot.depthCm} cm`}
+              />
+              <Field label="Última fertilización" value={plot.lastFertilizationDate} />
+              <Field label="Versión de umbrales" value={thresholds.version} />
+            </View>
+          )}
+        </FormSection>
+      </Card>
 
-      {message !== null ? <Text style={styles.message}>{message}</Text> : null}
-      {error !== null ? <Text style={styles.error}>{error}</Text> : null}
+      {message !== null ? <Notice tone="success">{message}</Notice> : null}
+      {error !== null ? <Notice tone="danger">{error}</Notice> : null}
 
       <View style={styles.actions}>
         <PrimaryButton
@@ -198,10 +207,11 @@ export default function SessionScreen() {
         />
       </View>
 
-      <Text style={styles.note}>
-        El bastón todavía es simulado, pero la configuración viaja cifrada por el mismo protocolo
-        que usará el prototipo: cuando exista, solo cambia el transporte.
-      </Text>
+      <Notice tone="info">
+        La configuración se escribe al bastón por Bluetooth, cifrada, y queda guardada en el
+        teléfono antes de enviarse. Si el bastón de prueba está activo, la sesión y sus capturas se
+        marcan como ensayo.
+      </Notice>
     </ScrollView>
   );
 }
@@ -209,71 +219,37 @@ export default function SessionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F1E8',
+    backgroundColor: colors.background,
   },
   content: {
-    padding: 16,
-    gap: 16,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#015439',
+    ...typography.display,
+    color: colors.primary,
   },
   subtitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: '#4E5D59',
+    ...typography.subtitle,
   },
   statusRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.sm,
     alignItems: 'center',
   },
   statusLabel: {
-    fontSize: 16,
-    color: '#4E5D59',
-  },
-  statusValue: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#015439',
-  },
-  form: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
-    padding: 16,
-    gap: 12,
-  },
-  label: {
-    fontSize: 13,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    color: '#4E5D59',
+    ...typography.body,
+    color: colors.textMuted,
   },
   fields: {
-    gap: 12,
+    gap: spacing.md,
   },
   empty: {
-    fontSize: 15,
-    color: '#4E5D59',
+    ...typography.body,
+    color: colors.textMuted,
   },
   actions: {
-    gap: 12,
-  },
-  message: {
-    fontSize: 15,
-    color: '#015439',
-  },
-  error: {
-    fontSize: 15,
-    color: '#8D321D',
-  },
-  note: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#4E5D59',
+    gap: spacing.md,
   },
 });

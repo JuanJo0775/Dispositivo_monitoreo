@@ -13,6 +13,8 @@ export interface ListItemProps {
   valueTone?: ListItemTone;
   /** Distintivo a la derecha, debajo del valor. */
   badge?: ReactNode;
+  /** Líneas extra debajo del título: alertas, coordenadas, una aclaración. */
+  detail?: ReactNode;
   /** Elemento a la izquierda: un punto de color, un número, un icono. */
   leading?: ReactNode;
   onPress?: () => void;
@@ -34,9 +36,9 @@ const TONES: Record<ListItemTone, string> = {
 /**
  * Fila de una lista de datos.
  *
- * Es la pieza que comparten el historial de mediciones, los paquetes de mapa y
- * el listado de puntos: título arriba, contexto abajo y el dato a la derecha.
- * Cuando la fila lleva a algún lado, se nota al tocarla y muestra la flecha.
+ * Es la pieza que comparten el listado de puntos del lote y las alertas del
+ * mapa: título arriba, contexto abajo y el dato a la derecha. Cuando la fila
+ * lleva a algún lado, se nota al tocarla y muestra la flecha.
  */
 export function ListItem({
   title,
@@ -44,6 +46,7 @@ export function ListItem({
   value,
   valueTone = 'default',
   badge,
+  detail,
   leading,
   onPress,
   accessibilityLabel,
@@ -61,6 +64,7 @@ export function ListItem({
             {subtitle}
           </Text>
         )}
+        {detail}
       </View>
       <View style={styles.trailing}>
         {value === undefined ? null : (

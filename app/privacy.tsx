@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PRIVACY_NOTICE_KEY } from '@/application/settings/get-settings';
 import { useApp } from '@/ui/providers/app-context';
+import { colors } from '@/ui/theme';
 
 /**
  * Aviso de privacidad (Ley 1581 de 2012, Colombia).
@@ -112,7 +113,7 @@ export default function PrivacyScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F1E8',
+    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
@@ -121,18 +122,18 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   intro: {
     fontSize: 16,
     lineHeight: 22,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
     padding: 16,
     gap: 8,
   },
@@ -140,15 +141,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   paragraph: {
     fontSize: 15,
     lineHeight: 22,
-    color: '#2D3733',
+    color: colors.text,
   },
   error: {
     fontSize: 15,
-    color: '#8D321D',
+    color: colors.danger,
   },
 });

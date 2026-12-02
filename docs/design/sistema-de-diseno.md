@@ -73,7 +73,8 @@ concluyente). Cambiar la marca no puede cambiar lo que dice el mapa.
 | `Badge` | `src/ui/components/ui/badge.tsx` | Estado corto junto a un título («En uso», «Pendiente») |
 | `SectionHeader` | `src/ui/components/ui/section-header.tsx` | Título de sección con una línea de apoyo |
 | `PrimaryButton` | `src/ui/components/primary-button.tsx` | Acción principal, secundaria, fantasma o destructiva |
-| `Field` | `src/ui/components/field.tsx` | Campo de formulario con etiqueta y error |
+| `Field` | `src/ui/components/field.tsx` | Campo de solo lectura con etiqueta y «sin dato» |
+| `TextField` | `src/ui/components/ui/text-field.tsx` | Campo de texto con etiqueta, ayuda y teclado |
 | `InfoRow` | `src/ui/components/ui/info-row.tsx` | Etiqueta y valor de un dato suelto (versiones, lote) |
 | `EmptyState` | `src/ui/components/ui/empty-state.tsx` | No hay datos: decir qué falta y ofrecer la acción |
 | `Skeleton` / `SkeletonList` | `src/ui/components/ui/skeleton.tsx` | Carga con la forma de lo que va a llegar |

@@ -10,6 +10,7 @@ import { PrimaryButton } from '@/ui/components/primary-button';
 import { ConfirmModal } from '@/ui/components/ui/confirm-modal';
 import { InfoRow } from '@/ui/components/ui/info-row';
 import { useApp } from '@/ui/providers/app-context';
+import { colors } from '@/ui/theme';
 
 /**
  * Ajustes mínimos.
@@ -149,8 +150,8 @@ export default function SettingsScreen() {
             onValueChange={(value) => {
               void handleTrialMode(value);
             }}
-            trackColor={{ false: '#D8CDBC', true: '#015439' }}
-            thumbColor="#FFFFFF"
+            trackColor={{ false: colors.borderStrong, true: colors.primary }}
+            thumbColor={colors.surface}
           />
         </View>
       </View>
@@ -204,17 +205,17 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F1E8',
+    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
     gap: 16,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
     padding: 16,
     gap: 6,
   },
@@ -222,11 +223,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   label: {
     fontSize: 16,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   switchRow: {
     flexDirection: 'row',
@@ -243,15 +244,15 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   message: {
     fontSize: 15,
-    color: '#015439',
+    color: colors.primary,
   },
   error: {
     fontSize: 15,
-    color: '#8D321D',
+    color: colors.danger,
   },
   actions: {
     gap: 12,

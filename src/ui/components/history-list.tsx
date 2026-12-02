@@ -2,6 +2,8 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Measurement } from '@/domain/measurement/types';
 import { formatDateTimeLocal, formatMeasure } from '@/shared/format';
+import { Badge } from '@/ui/components/ui/badge';
+import { colors, radius, spacing, typography } from '@/ui/theme';
 
 export interface HistoryListProps {
   measurements: readonly Measurement[];
@@ -55,10 +57,8 @@ function MeasurementRow({
       <View style={styles.rowHeader}>
         <Text style={styles.date}>{fecha}</Text>
         <View style={styles.badges}>
-          {trial ? <Text style={styles.trial}>ensayo</Text> : null}
-          <Text style={measurement.valid ? styles.statusValid : styles.statusWarning}>
-            {status}
-          </Text>
+          {trial ? <Badge label="ensayo" tone="wine" /> : null}
+          <Badge label={status} tone={measurement.valid ? 'success' : 'warning'} />
         </View>
       </View>
 
@@ -126,110 +126,91 @@ export function HistoryList({
 
 const styles = StyleSheet.create({
   list: {
-    padding: 16,
-    gap: 12,
+    padding: spacing.lg,
+    gap: spacing.md,
   },
   emptyContainer: {
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+    padding: spacing.xl,
   },
   empty: {
-    fontSize: 16,
-    color: '#4E5D59',
+    ...typography.body,
+    color: colors.textMuted,
     textAlign: 'center',
   },
   row: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    gap: 8,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    gap: spacing.sm,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
   },
   rowPressed: {
-    backgroundColor: '#E2F0E3',
+    backgroundColor: colors.primarySoft,
   },
   rowHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.sm,
   },
   badges: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  trial: {
-    fontSize: 13,
-    color: '#4E5D59',
-    fontWeight: '600',
-    borderWidth: 1,
-    borderColor: '#D8CDBC',
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    gap: spacing.sm,
   },
   date: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#015439',
-  },
-  statusValid: {
-    fontSize: 13,
-    color: '#015439',
-  },
-  statusWarning: {
-    fontSize: 13,
-    color: '#8D321D',
-    fontWeight: '600',
+    ...typography.label,
+    color: colors.primary,
   },
   values: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 16,
+    gap: spacing.lg,
   },
   valueBlock: {
     minWidth: 84,
   },
   label: {
+    ...typography.caption,
     fontSize: 12,
-    color: '#4E5D59',
   },
   value: {
     fontSize: 17,
-    color: '#2D3733',
+    lineHeight: 23,
+    color: colors.text,
   },
   plotRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: '#E2F0E3',
-    paddingTop: 8,
+    borderTopColor: colors.primarySoft,
+    paddingTop: spacing.sm,
   },
   plot: {
     flexShrink: 1,
+    ...typography.caption,
     fontSize: 14,
-    color: '#4E5D59',
   },
   assign: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderRadius: 10,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: '#015439',
+    borderColor: colors.primary,
   },
   assignPressed: {
-    backgroundColor: '#E2F0E3',
+    backgroundColor: colors.primarySoft,
   },
   assignText: {
+    ...typography.label,
     fontSize: 14,
-    fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
   },
 });

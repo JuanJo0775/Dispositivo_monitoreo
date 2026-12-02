@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { saveFarm } from '@/application/farm/save-farm';
 import { MAX_NAME_LENGTH } from '@/domain/farm/validation';
 import type { SettingsStore } from '@/ports/stores/settings-store';
 import { PrimaryButton } from '@/ui/components/primary-button';
+import { Card } from '@/ui/components/ui/card';
+import { FormSection } from '@/ui/components/ui/form-section';
+import { Notice } from '@/ui/components/ui/notice';
+import { TextField } from '@/ui/components/ui/text-field';
 import { useApp } from '@/ui/providers/app-context';
+import { colors, spacing, typography } from '@/ui/theme';
 
 /** Clave de ajustes donde vive el contador de fincas. */
 const CONTADOR_FINCAS = 'next_farm_id';
@@ -107,21 +112,21 @@ export default function FarmFormScreen() {
       <Text style={styles.title}>{farmId === undefined ? 'Nueva finca' : 'Editar finca'}</Text>
       <Text style={styles.subtitle}>La finca agrupa los lotes donde se mide el suelo.</Text>
 
-      <View style={styles.form}>
-        <Text style={styles.label}>Nombre de la finca</Text>
-        <TextInput
-          accessibilityLabel="Nombre de la finca"
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          placeholder="Finca El Mirador"
-          maxLength={MAX_NAME_LENGTH}
-          editable={!loading}
-        />
-        <Text style={styles.help}>Obligatorio. Máximo {MAX_NAME_LENGTH} caracteres.</Text>
-      </View>
+      <Card accent="primary">
+        <FormSection title="Datos de la finca">
+          <TextField
+            label="Nombre de la finca"
+            value={name}
+            onChangeText={setName}
+            placeholder="Finca El Mirador"
+            maxLength={MAX_NAME_LENGTH}
+            editable={!loading}
+            help={`Obligatorio. Máximo ${MAX_NAME_LENGTH} caracteres.`}
+          />
+        </FormSection>
+      </Card>
 
-      {error !== null ? <Text style={styles.error}>{error}</Text> : null}
+      {error !== null ? <Notice tone="danger">{error}</Notice> : null}
 
       <View style={styles.actions}>
         <PrimaryButton
@@ -151,56 +156,21 @@ export default function FarmFormScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F1E8',
+    backgroundColor: colors.background,
   },
   content: {
-    padding: 16,
-    gap: 16,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.lg,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#015439',
+    ...typography.display,
+    color: colors.primary,
   },
   subtitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: '#4E5D59',
-  },
-  form: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
-    padding: 16,
-    gap: 8,
-  },
-  label: {
-    fontSize: 13,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    color: '#4E5D59',
-  },
-  input: {
-    minHeight: 48,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: '#2D3733',
-    backgroundColor: '#FFFFFF',
-  },
-  help: {
-    fontSize: 13,
-    color: '#4E5D59',
+    ...typography.subtitle,
   },
   actions: {
-    gap: 12,
-  },
-  error: {
-    fontSize: 15,
-    color: '#8D321D',
+    gap: spacing.md,
   },
 });

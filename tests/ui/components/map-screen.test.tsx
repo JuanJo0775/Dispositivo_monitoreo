@@ -163,7 +163,7 @@ describe('pantalla de mapa', () => {
 
     expect(diagnoses.diagnosisRows[0]?.measurementId).toBe('m-1');
     expect(
-      pantalla.getByText(
+      pantalla.getByLabelText(
         '1 celda: 1 con dato, 0 sin dato, 0 no concluyente · 1 punto · 0 sin posición',
       ),
     ).toBeTruthy();
@@ -214,7 +214,7 @@ describe('pantalla de mapa', () => {
     );
 
     expect(
-      await pantalla.findByText(
+      await pantalla.findByLabelText(
         '3 celdas: 2 con dato, 1 sin dato, 0 no concluyente · 3 puntos · 1 sin posición',
       ),
     ).toBeTruthy();
@@ -234,9 +234,9 @@ describe('pantalla de mapa', () => {
 
     await pantalla.findAllByText('Lote El Guamo');
 
-    expect(pantalla.getByText('Cultivo: Café')).toBeTruthy();
-    expect(pantalla.getByText('Unidad cartográfica: Chinchiná')).toBeTruthy();
-    expect(pantalla.getByText('Área medida: 0,40 ha')).toBeTruthy();
+    expect(pantalla.getByLabelText('Cultivo: Café')).toBeTruthy();
+    expect(pantalla.getByLabelText('Unidad cartográfica: Chinchiná')).toBeTruthy();
+    expect(pantalla.getByLabelText('Área medida: 0,40 ha')).toBeTruthy();
     expect(pantalla.getByTestId('mapa-lote')).toBeTruthy();
     expect(pantalla.getByText(/paquetes incluidos/)).toBeTruthy();
 

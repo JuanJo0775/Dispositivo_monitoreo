@@ -11,6 +11,7 @@ import { PrimaryButton } from '@/ui/components/primary-button';
 import { SyncStatus } from '@/ui/components/sync-status';
 import { useStickStatus } from '@/ui/hooks/use-stick-status';
 import { useApp } from '@/ui/providers/app-context';
+import { colors } from '@/ui/theme';
 
 /**
  * Identificador único para cada medición importada.
@@ -216,7 +217,7 @@ export default function SyncScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F1E8',
+    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
@@ -225,45 +226,45 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   subtitle: {
     fontSize: 15,
     lineHeight: 21,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
     padding: 16,
     gap: 6,
   },
   label: {
     fontSize: 13,
-    color: '#4E5D59',
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   detail: {
     fontSize: 15,
-    color: '#2D3733',
+    color: colors.text,
   },
   actions: {
     gap: 12,
   },
   message: {
     fontSize: 15,
-    color: '#015439',
+    color: colors.primary,
   },
   error: {
     fontSize: 15,
-    color: '#8D321D',
+    color: colors.danger,
   },
   note: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
 });

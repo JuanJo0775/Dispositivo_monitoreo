@@ -2,7 +2,7 @@ import { Asset } from 'expo-asset';
 import { Directory, File, Paths } from 'expo-file-system';
 
 import type { BaseMapSource } from '@/ports/base-map';
-import { BASE_ARCHIVE_NAME } from '@/shared/pmtiles-uri';
+import { BASE_ARCHIVE_NAME, REGION_ARCHIVE_NAME } from '@/shared/pmtiles-uri';
 
 // Metro reemplaza estos `require` por los recursos empaquetados en el APK.
 import baseMapAsset from '../../../assets/maps/base.pmtiles';
@@ -10,9 +10,6 @@ import regionMapAsset from '../../../assets/maps/region.pmtiles';
 
 /** Carpeta privada de los paquetes de mapa, dentro de los documentos de la app. */
 const MAPS_DIRECTORY = 'maps';
-
-/** Nombre del paquete regional dentro de la carpeta de mapas. */
-const REGION_ARCHIVE_NAME = 'region.pmtiles';
 
 /** Preparación en curso: dos pantallas pueden pedir el mapa a la vez. */
 let baseInFlight: Promise<string> | null = null;

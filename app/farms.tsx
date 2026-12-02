@@ -5,7 +5,12 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { listFarms, listPlots } from '@/application/farm/list-farms';
 import type { Farm, Plot } from '@/domain/farm/types';
 import { PrimaryButton } from '@/ui/components/primary-button';
+import { Card } from '@/ui/components/ui/card';
+import { EmptyState } from '@/ui/components/ui/empty-state';
+import { Notice } from '@/ui/components/ui/notice';
+import { SkeletonList } from '@/ui/components/ui/skeleton';
 import { useApp } from '@/ui/providers/app-context';
+import { colors, radius, spacing, typography } from '@/ui/theme';
 
 export default function FarmsScreen() {
   const { stores, thresholds } = useApp();
@@ -80,18 +85,25 @@ export default function FarmsScreen() {
         <PrimaryButton label="Crear finca" onPress={crearFinca} />
       </View>
 
-      {error !== null ? <Text style={styles.error}>{error}</Text> : null}
+      {error !== null ? (
+        <View style={styles.noticeWrap}>
+          <Notice tone="danger">{error}</Notice>
+        </View>
+      ) : null}
 
-      {loading ? <Text style={styles.note}>Cargando fincas…</Text> : null}
+      {loading ? (
+        <View style={styles.noticeWrap}>
+          <SkeletonList rows={2} />
+        </View>
+      ) : null}
 
       {!loading && farms.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>Todavía no hay fincas registradas.</Text>
-          <Text style={styles.emptyDetail}>
-            Crea la primera finca y después agrega sus lotes para poder medir.
-          </Text>
-          <PrimaryButton label="Crear la primera finca" onPress={crearFinca} />
-        </View>
+        <EmptyState
+          title="Todavía no hay fincas registradas."
+          message="Crea la primera finca y después agrega sus lotes para poder medir."
+          actionLabel="Crear la primera finca"
+          onAction={crearFinca}
+        />
       ) : (
         <FlatList
           data={farms}
@@ -101,7 +113,7 @@ export default function FarmsScreen() {
             const plots = plotsByFarm[farm.id] ?? [];
 
             return (
-              <View style={styles.card}>
+              <Card accent="primary" style={styles.card}>
                 <View style={styles.cardHeader}>
                   <Text style={styles.farmName}>{farm.name}</Text>
                   <Pressable
@@ -160,7 +172,7 @@ export default function FarmsScreen() {
                   variant="secondary"
                   onPress={() => crearLote(farm)}
                 />
-              </View>
+              </Card>
             );
           }}
         />
@@ -172,65 +184,66 @@ export default function FarmsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
   },
   actions: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+  },
+  noticeWrap: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
   },
   list: {
-    padding: 16,
-    gap: 12,
+    padding: spacing.lg,
+    gap: spacing.md,
   },
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
-    padding: 16,
-    gap: 12,
+    marginBottom: spacing.xs,
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: spacing.md,
   },
   farmName: {
     flexShrink: 1,
-    fontSize: 19,
-    fontWeight: '700',
-    color: '#015439',
+    ...typography.title,
+    color: colors.primary,
   },
   plots: {
-    gap: 8,
+    gap: spacing.sm,
   },
   plotRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderRadius: 12,
+    gap: spacing.md,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
-    paddingRight: 12,
+    borderColor: colors.border,
+    paddingRight: spacing.md,
+    backgroundColor: colors.surface,
   },
   plotMain: {
     flex: 1,
     minHeight: 48,
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     gap: 2,
   },
   pressed: {
-    backgroundColor: '#E2F0E3',
+    backgroundColor: colors.primarySoft,
   },
   plotName: {
-    fontSize: 16,
-    color: '#2D3733',
+    ...typography.label,
+    color: colors.text,
   },
   plotDetail: {
-    fontSize: 13,
-    color: '#4E5D59',
+    ...typography.caption,
+    fontSize: 12,
+    lineHeight: 16,
   },
   link: {
     minHeight: 48,
@@ -239,42 +252,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   linkText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#015439',
-  },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    padding: 24,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#015439',
-    textAlign: 'center',
-  },
-  emptyDetail: {
-    fontSize: 15,
-    color: '#4E5D59',
-    textAlign: 'center',
+    ...typography.label,
+    color: colors.primary,
   },
   emptyPlots: {
-    fontSize: 15,
-    color: '#4E5D59',
-  },
-  note: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    fontSize: 14,
-    color: '#4E5D59',
-  },
-  error: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    fontSize: 15,
-    color: '#8D321D',
+    ...typography.body,
+    color: colors.textMuted,
   },
 });

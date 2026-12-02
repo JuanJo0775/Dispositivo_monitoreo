@@ -45,12 +45,12 @@ diagnostica, documenta y exporta. La meta es terminar el producto durante 2027.
 - Borrado de todos los datos personales desde Ajustes, en una transacción.
 - Sistema de diseño: paleta cálida, tema en `src/ui/theme.ts` y componentes reutilizables
   (`Card`, `ActionCard`, `Badge`, `SectionHeader`, `InfoRow`, `EmptyState`, `Skeleton`, `StatCard`,
-  `FormSection`, `Notice`, `ListItem`, `SearchField`, `FilterChips`, `ConfirmModal`). Ver
-  `docs/design/sistema-de-diseno.md`.
+  `FormSection`, `Notice`, `ListItem`, `SearchField`, `FilterChips`, `TextField`, `ConfirmModal`).
+  Ver `docs/design/sistema-de-diseno.md`.
 
 ## Verificación
 
-- `npm run check`: formato, lint, tipos y pruebas en verde (68 suites, 545 pruebas).
+- `npm run check`: formato, lint, tipos y pruebas en verde (68 suites, 546 pruebas).
 - `npx expo export --platform android`: bundle de Android sin errores.
 - `tests/integration/map-flow.test.ts`: flujo completo sobre SQLite real.
 - `tests/application/demo/seed-demo.test.ts`: la demostración se siembra, ubica los puntos en
@@ -82,9 +82,9 @@ diagnostica, documenta y exporta. La meta es terminar el producto durante 2027.
    incluido, compilar un APK.
 2. Revisar los umbrales con criterio agronómico antes de llamar «v1.0» al producto.
 3. Completar el correo de contacto del aviso de privacidad antes de publicar.
-4. Seguir portando el kit de interfaz a las pantallas que faltan (mapa, paquetes, formularios de
-   finca, lote y sesión): `ListItem`, `StatCard`, `Notice`, `FormSection` y un selector de lote tipo
-   hoja inferior.
+4. Terminar el kit de interfaz: falta un selector de lote y cultivo tipo hoja inferior para los
+   formularios. El resto ya está aplicado en inicio, historial, mapa, paquetes, fincas, lote, sesión
+   y ajustes.
 
 ## Demostración
 

@@ -15,6 +15,7 @@ import { PrimaryButton } from '@/ui/components/primary-button';
 import { classesToText } from '@/ui/components/diagnosis-card';
 import { useApp } from '@/ui/providers/app-context';
 import { formatDateTimeLocal, formatMeasure } from '@/shared/format';
+import { colors } from '@/ui/theme';
 
 export default function MeasureScreen() {
   const { gateway, uow, stores, thresholds } = useApp();
@@ -210,26 +211,26 @@ const styles = StyleSheet.create({
   },
   statusLabel: {
     fontSize: 16,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   statusValue: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   note: {
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   error: {
     fontSize: 15,
-    color: '#8D321D',
+    color: colors.danger,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
+    borderColor: colors.border,
     padding: 16,
     gap: 6,
   },
@@ -237,29 +238,29 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   empty: {
     fontSize: 15,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   date: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#015439',
+    color: colors.primary,
   },
   value: {
     fontSize: 16,
-    color: '#2D3733',
+    color: colors.text,
   },
   diagnosisClass: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   explanation: {
     fontSize: 15,
     lineHeight: 22,
-    color: '#2D3733',
+    color: colors.text,
   },
 });

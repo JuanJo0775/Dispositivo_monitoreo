@@ -12,14 +12,21 @@ import {
 } from '@/application/map/manage-map-packages';
 import type { MapPackage } from '@/ports/stores/map-package-store';
 import { formatBytes } from '@/shared/format';
-import { BASE_ARCHIVE_NAME } from '@/shared/pmtiles-uri';
+import { BASE_ARCHIVE_NAME, REGION_ARCHIVE_NAME } from '@/shared/pmtiles-uri';
 import { PrimaryButton } from '@/ui/components/primary-button';
+import { Badge } from '@/ui/components/ui/badge';
+import { Card } from '@/ui/components/ui/card';
+import { EmptyState } from '@/ui/components/ui/empty-state';
+import { Notice } from '@/ui/components/ui/notice';
+import { SectionHeader } from '@/ui/components/ui/section-header';
+import { SkeletonList } from '@/ui/components/ui/skeleton';
 import { useApp } from '@/ui/providers/app-context';
+import { colors, radius, spacing, typography } from '@/ui/theme';
 
 /**
  * Paquetes de mapa offline.
  *
- * El paquete incluido siempre está; los detallados se importan como archivo
+ * Los paquetes incluidos siempre están; los detallados se importan como archivo
  * `.pmtiles` desde el teléfono y se copian al almacenamiento privado de la app.
  * Importar uno lo deja activo, porque es lo que la persona acaba de elegir.
  *
@@ -159,73 +166,94 @@ export default function MapPackagesScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.intro}>
         Los paquetes de mapa son archivos del teléfono: la app no descarga nada y todo funciona sin
-        internet. El paquete incluido cubre el país con poco detalle; uno importado se dibuja encima
+        internet. Los dos incluidos cubren el país y la zona piloto; uno importado se dibuja encima
         para la zona que interesa.
       </Text>
 
-      {error !== null ? <Text style={styles.error}>{error}</Text> : null}
-      {message !== null ? <Text style={styles.message}>{message}</Text> : null}
+      {error !== null ? <Notice tone="danger">{error}</Notice> : null}
+      {message !== null ? <Notice tone="success">{message}</Notice> : null}
 
       <PrimaryButton label="Importar paquete .pmtiles" onPress={() => void handleImport()} />
 
-      <View style={styles.card} testID="paquete-incluido">
-        <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>Paquete incluido</Text>
-          {activeId === null ? <Text style={styles.tag}>En uso</Text> : null}
-        </View>
-        <Text style={styles.cardDetail}>{BASE_ARCHIVE_NAME} · cobertura general del país</Text>
+      <View>
+        <SectionHeader title="Paquetes incluidos" detail="Viajan con la app." />
 
-        {activeId === null ? null : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Usar solo el paquete incluido"
-            onPress={() => void activar(null)}
-            style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
-          >
-            <Text style={styles.actionText}>Usar solo el incluido</Text>
-          </Pressable>
-        )}
+        <Card accent="primary" testID="paquete-incluido" style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.cardTitle}>Paquete incluido</Text>
+            {activeId === null ? <Badge label="En uso" tone="success" /> : null}
+          </View>
+          <Text style={styles.cardDetail}>{BASE_ARCHIVE_NAME} · cobertura general del país</Text>
+          <Text style={styles.cardDetail}>
+            {REGION_ARCHIVE_NAME} · zona piloto con caminos y construcciones
+          </Text>
+
+          {activeId === null ? null : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Usar solo el paquete incluido"
+              onPress={() => void activar(null)}
+              style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
+            >
+              <Text style={styles.actionText}>Usar solo el incluido</Text>
+            </Pressable>
+          )}
+        </Card>
       </View>
 
-      <Text style={styles.sectionTitle}>Paquetes importados</Text>
+      <View>
+        <SectionHeader
+          title="Paquetes importados"
+          detail="Se copian al teléfono y quedan activos al importarlos."
+        />
 
-      {loading ? <Text style={styles.note}>Leyendo los paquetes…</Text> : null}
+        {loading ? (
+          <SkeletonList rows={2} />
+        ) : packages.length === 0 ? (
+          <EmptyState
+            title="Todavía no hay paquetes importados."
+            message="Importá un archivo .pmtiles de la zona que quieras ver con más detalle."
+          />
+        ) : (
+          <View style={styles.list}>
+            {packages.map((paquete) => (
+              <Card key={paquete.id} testID={`paquete-${paquete.id}`} style={styles.card}>
+                <View style={styles.cardHeader}>
+                  <Text style={styles.cardTitle}>{paquete.fileName}</Text>
+                  {paquete.id === activeId ? <Badge label="Activo" tone="success" /> : null}
+                </View>
+                <Text style={styles.cardDetail}>{formatBytes(paquete.sizeBytes)}</Text>
 
-      {!loading && packages.length === 0 ? (
-        <Text style={styles.note}>Todavía no hay paquetes importados.</Text>
-      ) : (
-        packages.map((paquete) => (
-          <View key={paquete.id} style={styles.card} testID={`paquete-${paquete.id}`}>
-            <View style={styles.cardHeader}>
-              <Text style={styles.cardTitle}>{paquete.fileName}</Text>
-              {paquete.id === activeId ? <Text style={styles.tag}>Activo</Text> : null}
-            </View>
-            <Text style={styles.cardDetail}>{formatBytes(paquete.sizeBytes)}</Text>
+                <View style={styles.actions}>
+                  {paquete.id === activeId ? null : (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Activar ${paquete.fileName}`}
+                      onPress={() => void activar(paquete.id)}
+                      style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
+                    >
+                      <Text style={styles.actionText}>Activar</Text>
+                    </Pressable>
+                  )}
 
-            <View style={styles.actions}>
-              {paquete.id === activeId ? null : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Activar ${paquete.fileName}`}
-                  onPress={() => void activar(paquete.id)}
-                  style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
-                >
-                  <Text style={styles.actionText}>Activar</Text>
-                </Pressable>
-              )}
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Borrar ${paquete.fileName}`}
-                onPress={() => confirmarBorrado(paquete)}
-                style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
-              >
-                <Text style={styles.actionText}>Borrar</Text>
-              </Pressable>
-            </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Borrar ${paquete.fileName}`}
+                    onPress={() => confirmarBorrado(paquete)}
+                    style={({ pressed }) => [
+                      styles.action,
+                      styles.actionDanger,
+                      pressed && styles.actionPressed,
+                    ]}
+                  >
+                    <Text style={[styles.actionText, styles.actionDangerText]}>Borrar</Text>
+                  </Pressable>
+                </View>
+              </Card>
+            ))}
           </View>
-        ))
-      )}
+        )}
+      </View>
     </ScrollView>
   );
 }
@@ -233,83 +261,63 @@ export default function MapPackagesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
   },
   content: {
-    padding: 16,
-    gap: 12,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
   },
   intro: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#4E5D59',
-  },
-  error: {
-    fontSize: 15,
-    color: '#8D321D',
-  },
-  message: {
-    fontSize: 15,
-    color: '#015439',
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#015439',
-    marginTop: 4,
+    ...typography.caption,
   },
   card: {
-    gap: 6,
-    padding: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
+    marginTop: spacing.sm,
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: spacing.md,
   },
   cardTitle: {
+    ...typography.label,
     flexShrink: 1,
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2D3733',
+    color: colors.text,
   },
   cardDetail: {
-    fontSize: 13,
-    color: '#4E5D59',
+    ...typography.caption,
   },
-  tag: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#015439',
+  list: {
+    gap: spacing.md,
+    marginTop: spacing.sm,
   },
   actions: {
     flexDirection: 'row',
-    gap: 8,
-    paddingTop: 4,
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    paddingTop: spacing.xs,
   },
   action: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 10,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: '#015439',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+  },
+  actionDanger: {
+    borderColor: colors.danger,
   },
   actionPressed: {
-    backgroundColor: '#E2F0E3',
+    backgroundColor: colors.primarySoft,
   },
   actionText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#015439',
+    ...typography.label,
+    color: colors.primary,
   },
-  note: {
-    fontSize: 14,
-    color: '#4E5D59',
+  actionDangerText: {
+    color: colors.danger,
   },
 });

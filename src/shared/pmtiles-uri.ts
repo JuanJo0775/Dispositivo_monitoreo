@@ -10,6 +10,9 @@
 /** Nombre del paquete base que viaja con la app. */
 export const BASE_ARCHIVE_NAME = 'base.pmtiles';
 
+/** Nombre del paquete regional que viaja con la app (zona piloto). */
+export const REGION_ARCHIVE_NAME = 'region.pmtiles';
+
 /**
  * URI de un archivo del almacenamiento de la app.
  *

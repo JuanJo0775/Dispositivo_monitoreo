@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { PlotSpace, PlotSpacePoint } from '@/application/map/describe-plot-space';
 import { formatCoordinate, formatDateTimeLocal, formatNumber } from '@/shared/format';
+import { ListItem } from '@/ui/components/ui/list-item';
+import { colors, spacing, typography } from '@/ui/theme';
 
 import { classRangeLabel, INCONCLUSIVE_LABEL } from './map-colors';
 
@@ -49,29 +51,31 @@ function PointRow({ punto, onPress }: { punto: PlotSpacePoint; onPress?: () => v
       ? 'sin posición'
       : `${formatCoordinate(position.latLon.latitude)}, ${formatCoordinate(position.latLon.longitude)}`;
   const alertas = diagnosis?.alerts ?? [];
+  // La clase va como dato a la derecha; cuando el punto no la tiene, el motivo
+  // va abajo, en texto completo, para que no se corte en la fila.
+  const clase = measurement.valid && diagnosis !== null ? estado : null;
+  const sinClase = diagnosis === null || diagnosis.classes.length === 0;
 
   return (
-    <Pressable
-      accessibilityRole={onPress === undefined ? undefined : 'button'}
-      accessibilityLabel={`Medición del ${hora}, ${estado}`}
-      disabled={onPress === undefined}
+    <ListItem
+      title={hora}
+      subtitle={coordenadas}
+      value={clase ?? undefined}
+      valueTone={!measurement.valid || sinClase ? 'warning' : 'primary'}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-    >
-      <View style={styles.header}>
-        <Text style={styles.time}>{hora}</Text>
-        <Text style={styles.state}>{estado}</Text>
-      </View>
-
-      <Text style={styles.coordinates}>{coordenadas}</Text>
-      <Text style={styles.quality}>{calidadDelPunto(punto)}</Text>
-
-      {alertas.map((alerta) => (
-        <Text key={`${alerta.code}|${alerta.message}`} style={styles.alert}>
-          {alerta.message}
-        </Text>
-      ))}
-    </Pressable>
+      accessibilityLabel={`Medición del ${hora}, ${estado}`}
+      detail={
+        <>
+          {clase === null ? <Text style={styles.estado}>{estado}</Text> : null}
+          <Text style={styles.quality}>{calidadDelPunto(punto)}</Text>
+          {alertas.map((alerta) => (
+            <Text key={`${alerta.code}|${alerta.message}`} style={styles.alert}>
+              {alerta.message}
+            </Text>
+          ))}
+        </>
+      }
+    />
   );
 }
 
@@ -105,50 +109,25 @@ function calidadDelPunto(punto: PlotSpacePoint): string {
 
 const styles = StyleSheet.create({
   list: {
-    gap: 8,
+    gap: spacing.sm,
   },
   empty: {
-    fontSize: 15,
-    color: '#4E5D59',
+    ...typography.body,
+    color: colors.textMuted,
   },
-  row: {
-    gap: 2,
-    padding: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
-  },
-  rowPressed: {
-    backgroundColor: '#E2F0E3',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  time: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#015439',
-  },
-  state: {
-    flexShrink: 1,
-    fontSize: 14,
-    color: '#2D3733',
-    textAlign: 'right',
-  },
-  coordinates: {
-    fontSize: 14,
-    color: '#2D3733',
+  estado: {
+    ...typography.caption,
+    color: colors.text,
   },
   quality: {
-    fontSize: 13,
-    color: '#4E5D59',
+    ...typography.caption,
+    fontSize: 12,
+    lineHeight: 16,
   },
   alert: {
-    fontSize: 13,
-    color: '#8D321D',
+    ...typography.caption,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.danger,
   },
 });

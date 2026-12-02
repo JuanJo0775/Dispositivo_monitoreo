@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { savePlot } from '@/application/farm/save-plot';
@@ -7,7 +7,12 @@ import type { Drainage } from '@/domain/farm/types';
 import { MAX_NAME_LENGTH } from '@/domain/farm/validation';
 import type { SettingsStore } from '@/ports/stores/settings-store';
 import { PrimaryButton } from '@/ui/components/primary-button';
+import { Card } from '@/ui/components/ui/card';
+import { FormSection } from '@/ui/components/ui/form-section';
+import { Notice } from '@/ui/components/ui/notice';
+import { TextField } from '@/ui/components/ui/text-field';
 import { useApp } from '@/ui/providers/app-context';
+import { colors, radius, spacing, typography } from '@/ui/theme';
 
 /** Clave de ajustes donde vive el contador de lotes. */
 const CONTADOR_LOTES = 'next_plot_id';
@@ -296,116 +301,110 @@ export default function PlotFormScreen() {
         {farmName === null ? 'Lote de la finca' : `Lote de la finca ${farmName}`}
       </Text>
 
-      <View style={styles.form}>
-        <Text style={styles.label}>Nombre del lote</Text>
-        <TextInput
-          accessibilityLabel="Nombre del lote"
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          placeholder="Lote 1"
-          maxLength={MAX_NAME_LENGTH}
-          editable={!loading}
-        />
-        <Text style={styles.help}>Obligatorio. Máximo {MAX_NAME_LENGTH} caracteres.</Text>
-      </View>
+      <Card accent="primary">
+        <FormSection title="Datos del lote">
+          <TextField
+            label="Nombre del lote"
+            value={name}
+            onChangeText={setName}
+            placeholder="Lote 1"
+            maxLength={MAX_NAME_LENGTH}
+            editable={!loading}
+            help={`Obligatorio. Máximo ${MAX_NAME_LENGTH} caracteres.`}
+          />
+        </FormSection>
+      </Card>
 
-      <View style={styles.form}>
-        <GrupoOpciones
-          label="Cultivo principal"
-          opciones={opcionesCultivo}
-          valor={cropPrimary}
-          onChange={setCropPrimary}
-          textoSinElegir="Sin cultivo principal elegido"
-        />
+      <Card accent="accent">
+        <FormSection title="Cultivo y suelo">
+          <GrupoOpciones
+            label="Cultivo principal"
+            opciones={opcionesCultivo}
+            valor={cropPrimary}
+            onChange={setCropPrimary}
+            textoSinElegir="Sin cultivo principal elegido"
+          />
 
-        <GrupoOpciones
-          label="Cultivo asociado"
-          opciones={opcionesCultivoSecundario}
-          valor={cropSecondary}
-          onChange={setCropSecondary}
-          textoSinElegir="Sin cultivo asociado"
-        />
+          <GrupoOpciones
+            label="Cultivo asociado"
+            opciones={opcionesCultivoSecundario}
+            valor={cropSecondary}
+            onChange={setCropSecondary}
+            textoSinElegir="Sin cultivo asociado"
+          />
 
-        <GrupoOpciones
-          label="Unidad cartográfica"
-          opciones={opcionesUnidad}
-          valor={cartographicUnit}
-          onChange={setCartographicUnit}
-          textoSinElegir="Sin unidad cartográfica"
-        />
+          <GrupoOpciones
+            label="Unidad cartográfica"
+            opciones={opcionesUnidad}
+            valor={cartographicUnit}
+            onChange={setCartographicUnit}
+            textoSinElegir="Sin unidad cartográfica"
+          />
 
-        <GrupoOpciones
-          label="Drenaje"
-          opciones={opcionesDrenaje}
-          valor={drainage}
-          onChange={setDrainage}
-          textoSinElegir="Drenaje sin informar"
-        />
-      </View>
+          <GrupoOpciones
+            label="Drenaje"
+            opciones={opcionesDrenaje}
+            valor={drainage}
+            onChange={setDrainage}
+            textoSinElegir="Drenaje sin informar"
+          />
+        </FormSection>
+      </Card>
 
-      <View style={styles.form}>
-        <Text style={styles.label}>Profundidad de muestreo (cm)</Text>
-        <TextInput
-          accessibilityLabel="Profundidad de muestreo en centímetros"
-          style={styles.input}
-          value={depthCm}
-          onChangeText={setDepthCm}
-          keyboardType="numeric"
-          placeholder="20"
-          editable={!loading}
-        />
+      <Card>
+        <FormSection title="Manejo y notas" optional>
+          <TextField
+            label="Profundidad de muestreo (cm)"
+            value={depthCm}
+            onChangeText={setDepthCm}
+            keyboardType="numeric"
+            placeholder="20"
+            editable={!loading}
+          />
 
-        <Text style={styles.label}>Fecha de última fertilización</Text>
-        <TextInput
-          accessibilityLabel="Fecha de última fertilización"
-          style={styles.input}
-          value={lastFertilizationDate}
-          onChangeText={setLastFertilizationDate}
-          placeholder="AAAA-MM-DD"
-          autoCapitalize="none"
-          editable={!loading}
-        />
-        <Text style={styles.help}>Opcional. Formato AAAA-MM-DD.</Text>
+          <TextField
+            label="Fecha de última fertilización"
+            value={lastFertilizationDate}
+            onChangeText={setLastFertilizationDate}
+            placeholder="AAAA-MM-DD"
+            autoCapitalize="none"
+            editable={!loading}
+            help="Opcional. Formato AAAA-MM-DD."
+          />
 
-        <Text style={styles.label}>Densidad de siembra (plantas por hectárea)</Text>
-        <TextInput
-          accessibilityLabel="Densidad de siembra en plantas por hectárea"
-          style={styles.input}
-          value={plantingDensityHa}
-          onChangeText={setPlantingDensityHa}
-          keyboardType="numeric"
-          placeholder="1500"
-          editable={!loading}
-        />
-        <Text style={styles.help}>Opcional.</Text>
+          <TextField
+            label="Densidad de siembra (plantas por hectárea)"
+            value={plantingDensityHa}
+            onChangeText={setPlantingDensityHa}
+            keyboardType="numeric"
+            placeholder="1500"
+            editable={!loading}
+            help="Opcional."
+          />
 
-        <Text style={styles.label}>Altitud (m)</Text>
-        <TextInput
-          accessibilityLabel="Altitud en metros"
-          style={styles.input}
-          value={altitudeM}
-          onChangeText={setAltitudeM}
-          keyboardType="numeric"
-          placeholder="1550"
-          editable={!loading}
-        />
-        <Text style={styles.help}>Opcional.</Text>
+          <TextField
+            label="Altitud (m)"
+            value={altitudeM}
+            onChangeText={setAltitudeM}
+            keyboardType="numeric"
+            placeholder="1550"
+            editable={!loading}
+            help="Opcional."
+          />
 
-        <Text style={styles.label}>Notas</Text>
-        <TextInput
-          accessibilityLabel="Notas del lote"
-          style={[styles.input, styles.inputNotas]}
-          value={notes}
-          onChangeText={setNotes}
-          placeholder="Observaciones del lote"
-          multiline
-          editable={!loading}
-        />
-        <Text style={styles.help}>Opcional.</Text>
-      </View>
+          <TextField
+            label="Notas"
+            value={notes}
+            onChangeText={setNotes}
+            placeholder="Observaciones del lote"
+            multiline
+            editable={!loading}
+            help="Opcional."
+          />
+        </FormSection>
+      </Card>
 
-      {error !== null ? <Text style={styles.error}>{error}</Text> : null}
+      {error !== null ? <Notice tone="danger">{error}</Notice> : null}
 
       <View style={styles.actions}>
         <PrimaryButton
@@ -435,99 +434,66 @@ export default function PlotFormScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F1E8',
+    backgroundColor: colors.background,
   },
   content: {
-    padding: 16,
-    gap: 16,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.lg,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#015439',
+    ...typography.display,
+    color: colors.primary,
   },
   subtitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: '#4E5D59',
-  },
-  form: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
-    padding: 16,
-    gap: 8,
+    ...typography.subtitle,
   },
   grupo: {
-    gap: 8,
-    marginBottom: 8,
+    gap: spacing.sm,
   },
   label: {
-    fontSize: 13,
+    ...typography.caption,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    color: '#4E5D59',
+    fontSize: 12,
+    fontWeight: '700',
   },
   opciones: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: spacing.sm,
   },
   opcion: {
     minHeight: 48,
     justifyContent: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   opcionActiva: {
     borderWidth: 2,
-    borderColor: '#015439',
-    backgroundColor: '#E2F0E3',
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
   presionado: {
     opacity: 0.85,
   },
   opcionTexto: {
-    fontSize: 15,
-    color: '#2D3733',
+    ...typography.body,
+    color: colors.text,
   },
   opcionTextoActiva: {
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   elegido: {
-    fontSize: 13,
-    color: '#4E5D59',
-  },
-  input: {
-    minHeight: 48,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1D6C7',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: '#2D3733',
-    backgroundColor: '#FFFFFF',
-  },
-  inputNotas: {
-    minHeight: 96,
-    textAlignVertical: 'top',
-  },
-  help: {
-    fontSize: 13,
-    color: '#4E5D59',
+    ...typography.caption,
+    fontSize: 12,
   },
   actions: {
-    gap: 12,
-  },
-  error: {
-    fontSize: 15,
-    color: '#8D321D',
+    gap: spacing.md,
   },
 });

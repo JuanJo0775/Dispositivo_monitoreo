@@ -19,6 +19,7 @@ import { SkeletonList } from '@/ui/components/ui/skeleton';
 import { PlotPicker } from '@/ui/components/plot-picker';
 import { PrimaryButton } from '@/ui/components/primary-button';
 import { useApp } from '@/ui/providers/app-context';
+import { colors } from '@/ui/theme';
 
 /** Motivo con el que la app marca una captura de ensayo. */
 const TRIAL_REASON = 'simulated_data';
@@ -315,7 +316,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
     fontSize: 14,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   actions: {
     paddingHorizontal: 16,
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     fontSize: 15,
-    color: '#015439',
+    color: colors.primary,
   },
   assignPanel: {
     marginHorizontal: 16,
@@ -344,18 +345,18 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1D6C7',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   assignTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#015439',
+    color: colors.primary,
   },
   assignDetail: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#4E5D59',
+    color: colors.textMuted,
   },
   assignPicker: {
     maxHeight: 260,
@@ -364,6 +365,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     fontSize: 15,
-    color: '#8D321D',
+    color: colors.danger,
   },
 });
